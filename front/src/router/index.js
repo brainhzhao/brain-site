@@ -74,6 +74,18 @@ const routes = [
     name: 'PptEditor',
     component: () => import('../views/PptEditor.vue'),
     meta: { immersive: true }
+  },
+  {
+    path: '/heritage',
+    name: 'HeritageMap',
+    component: () => import('../views/HeritageMap.vue'),
+    meta: { immersive: true }
+  },
+  {
+    path: '/heritage/:siteId',
+    name: 'HeritageSite',
+    component: () => import('../views/HeritageMap.vue'),
+    meta: { immersive: true }
   }
 ]
 

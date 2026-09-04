@@ -1,0 +1,10 @@
+{
+  "usingComponents": {
+    "t-loading": "tdesign-miniprogram/loading/loading",
+    "t-tag": "tdesign-miniprogram/tag/tag",
+    "tabbar": "/components/tabbar/tabbar"
+  },
+  "navigationBarTitleText": "探古访迹",
+  "navigationBarBackgroundColor": "#0a0a1a",
+  "navigationBarTextStyle": "white"
+}

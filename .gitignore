@@ -1,0 +1,16 @@
+# 依赖
+node_modules/
+
+# Java 构建产物
+backend/target/
+*.class
+
+# Python
+__pycache__/
+*.pyc
+
+# 系统文件
+.DS_Store
+
+# 小程序 npm 构建产物
+miniprogram_npm/

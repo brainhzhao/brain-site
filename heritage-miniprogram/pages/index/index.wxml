@@ -1,0 +1,56 @@
+<view class="page theme-{{theme}}">
+  <!-- 背景漂浮光斑 -->
+  <view class="glow glow-1"></view>
+  <view class="glow glow-2"></view>
+  <view class="glow glow-3"></view>
+
+  <!-- 标题区 -->
+  <view class="header">
+    <view class="badge">
+      <text class="badge-text">寻迹 · {{sites.length}} 处遗址</text>
+    </view>
+    <text class="title">探古访迹</text>
+    <view class="header-line"></view>
+    <text class="subtitle">寻迹历史 · 标注山河</text>
+  </view>
+
+  <!-- 遗址列表 -->
+  <view class="site-list" wx:if="{{sites.length}}">
+    <view class="site-card" wx:for="{{sites}}" wx:key="id"
+          style="animation-delay: {{index * 0.12}}s"
+          bindtap="goMap" data-id="{{item.id}}" hover-class="card-hover">
+      <text class="card-watermark">{{item.dynasty}}</text>
+      <image class="site-cover" src="{{item.coverImage}}" mode="aspectFill" wx:if="{{item.coverImage}}" />
+      <view class="site-cover placeholder" wx:else>
+        <text class="ph-char">{{item.dynasty}}</text>
+      </view>
+      <view class="site-body">
+        <view class="site-name-row">
+          <text class="site-name">{{item.name}}</text>
+          <t-tag theme="warning" variant="light" size="small">{{item.dynasty}}</t-tag>
+        </view>
+        <text class="site-subtitle">{{item.subtitle}}</text>
+        <text class="site-desc ellipsis-2">{{item.description}}</text>
+        <view class="site-loc">
+          <text class="loc-icon">📍</text>
+          <text class="loc-text">{{item.location}}</text>
+        </view>
+      </view>
+      <view class="card-arrow">›</view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty" wx:if="{{!loading && !sites.length}}">
+    <text class="empty-icon">⛰️</text>
+    <text class="empty-text">暂无遗址数据</text>
+  </view>
+
+  <!-- 加载 -->
+  <view class="loading-wrap" wx:if="{{loading}}">
+    <t-loading theme="circular" size="40rpx" text="加载中…" />
+  </view>
+
+  <!-- 底部悬浮导航 -->
+  <tabbar active="map" />
+</view>

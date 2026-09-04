@@ -54,6 +54,13 @@ export const bookApi = {
   getTimeline: (bookId) => api.get(`/book/${bookId}/timeline`)
 }
 
+// 探古地图 API
+export const heritageApi = {
+  getSites: () => api.get('/heritage/sites'),
+  getSite: (siteId) => api.get(`/heritage/site/${siteId}`),
+  getPoints: (siteId) => api.get(`/heritage/site/${siteId}/points`)
+}
+
 // 对话助手 API —— 独立的 axios 实例，直连 Python agent 服务（返回裸 JSON，
 // 不走上面的 {code,data} 响应封装）。dev 环境经 vite 代理 /agent -> :8100。
 const agentHttp = axios.create({

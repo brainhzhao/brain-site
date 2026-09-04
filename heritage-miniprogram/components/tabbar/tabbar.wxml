@@ -1,0 +1,10 @@
+<view class="tabbar">
+  <view class="tab {{active === 'map' ? 'active' : ''}}" bindtap="onTap" data-key="map">
+    <text class="tab-icon">⛰️</text>
+    <text class="tab-label">访迹</text>
+  </view>
+  <view class="tab {{active === 'mine' ? 'active' : ''}}" bindtap="onTap" data-key="mine">
+    <text class="tab-icon">👤</text>
+    <text class="tab-label">我的</text>
+  </view>
+</view>

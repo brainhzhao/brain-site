@@ -1,0 +1,82 @@
+/* 全局基础 */
+page {
+  background: #0a0a1a;
+  color: #e8e8f0;
+  font-family: -apple-system, "PingFang SC", "Helvetica Neue", Helvetica, sans-serif;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+view, text { box-sizing: border-box; }
+
+/* ========== 主题变量 ========== */
+.theme-dark {
+  --bg: #0a0a1a;
+  --text: #e8e8f0;
+  --text-sub: rgba(200, 200, 220, 0.7);
+  --text-dim: rgba(160, 160, 192, 0.6);
+  --gold: #d4af7a;
+  --gold-soft: rgba(212, 175, 122, 0.9);
+  --card-bg: linear-gradient(145deg, rgba(30, 30, 66, 0.75), rgba(18, 18, 44, 0.65));
+  --card-border: rgba(212, 175, 122, 0.18);
+  --glass-bg: rgba(22, 22, 55, 0.7);
+  --glass-border: rgba(102, 126, 234, 0.3);
+  --shadow: 0 12rpx 40rpx rgba(0, 0, 0, 0.4);
+  --panel-bg: rgba(16, 16, 40, 0.55);
+  --panel-border: rgba(102, 126, 234, 0.2);
+  --item-bg: rgba(255, 255, 255, 0.03);
+  --divider: rgba(255, 255, 255, 0.06);
+  --glow-1: rgba(102, 126, 234, 0.32);
+  --glow-2: rgba(212, 175, 122, 0.2);
+  --glow-3: rgba(156, 39, 176, 0.15);
+  /* 弹窗：不透明度要够高，blur 失效时也能保证文字对比度 */
+  --modal-bg: rgba(26, 26, 58, 0.9);
+  --modal-mask: rgba(4, 4, 16, 0.55);
+  --modal-shadow: 0 24rpx 72rpx rgba(0, 0, 0, 0.6);
+  --modal-highlight: rgba(255, 255, 255, 0.14);
+  --modal-close-bg: rgba(255, 255, 255, 0.1);
+}
+
+.theme-light {
+  --bg: #f2f3f7;
+  --text: #1a1a2e;
+  --text-sub: rgba(60, 60, 90, 0.78);
+  --text-dim: rgba(110, 110, 140, 0.72);
+  --gold: #a67c3d;
+  --gold-soft: rgba(166, 124, 61, 0.9);
+  --card-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.96), rgba(246, 246, 250, 0.9));
+  --card-border: rgba(166, 124, 61, 0.25);
+  --glass-bg: rgba(255, 255, 255, 0.76);
+  --glass-border: rgba(166, 124, 61, 0.3);
+  --shadow: 0 12rpx 40rpx rgba(0, 0, 0, 0.12);
+  --panel-bg: rgba(255, 255, 255, 0.65);
+  --panel-border: rgba(166, 124, 61, 0.25);
+  --item-bg: rgba(0, 0, 0, 0.025);
+  --divider: rgba(0, 0, 0, 0.06);
+  --glow-1: rgba(102, 126, 234, 0.14);
+  --glow-2: rgba(212, 175, 122, 0.16);
+  --glow-3: rgba(156, 39, 176, 0.08);
+  /* 弹窗：白底 + 深字，与 --text-sub / --text-dim 的深色值配套 */
+  --modal-bg: rgba(255, 255, 255, 0.93);
+  --modal-mask: rgba(40, 40, 60, 0.32);
+  --modal-shadow: 0 24rpx 72rpx rgba(0, 0, 0, 0.2);
+  --modal-highlight: rgba(255, 255, 255, 0);
+  --modal-close-bg: rgba(0, 0, 0, 0.05);
+}
+
+/* 通用工具类 */
+.flex { display: flex; }
+.flex-col { display: flex; flex-direction: column; }
+.flex-center { display: flex; align-items: center; justify-content: center; }
+.flex-between { display: flex; align-items: center; justify-content: space-between; }
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ellipsis-2 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}

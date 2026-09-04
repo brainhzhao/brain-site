@@ -1,0 +1,55 @@
+<view class="page theme-{{theme}}">
+  <view class="glow glow-2"></view>
+
+  <!-- 用户信息区 -->
+  <view class="header">
+    <view class="avatar">
+      <text class="avatar-text">探</text>
+    </view>
+    <text class="app-name">探古访迹</text>
+    <text class="app-desc">寻迹历史 · 标注山河</text>
+  </view>
+
+  <!-- 外观设置 -->
+  <view class="section">
+    <text class="section-title">外观</text>
+    <view class="card">
+      <view class="theme-item {{themeSetting === 'auto' ? 'active' : ''}}"
+            bindtap="setTheme" data-theme="auto" hover-class="theme-hover">
+        <text class="theme-icon">📱</text>
+        <text class="theme-label">跟随系统</text>
+        <text class="theme-note">{{systemThemeText}}</text>
+        <text class="theme-check" wx:if="{{themeSetting === 'auto'}}">✓</text>
+      </view>
+      <view class="theme-item {{themeSetting === 'dark' ? 'active' : ''}}"
+            bindtap="setTheme" data-theme="dark" hover-class="theme-hover">
+        <text class="theme-icon">🌙</text>
+        <text class="theme-label">深色</text>
+        <text class="theme-check" wx:if="{{themeSetting === 'dark'}}">✓</text>
+      </view>
+      <view class="theme-item {{themeSetting === 'light' ? 'active' : ''}}"
+            bindtap="setTheme" data-theme="light" hover-class="theme-hover">
+        <text class="theme-icon">☀️</text>
+        <text class="theme-label">浅色</text>
+        <text class="theme-check" wx:if="{{themeSetting === 'light'}}">✓</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 关于 -->
+  <view class="section">
+    <text class="section-title">关于</text>
+    <view class="card">
+      <view class="info-row">
+        <text class="info-label">版本</text>
+        <text class="info-value">1.0.0</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">数据来源</text>
+        <text class="info-value">brainzhao.site</text>
+      </view>
+    </view>
+  </view>
+
+  <tabbar active="mine" />
+</view>

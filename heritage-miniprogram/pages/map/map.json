@@ -1,0 +1,10 @@
+{
+  "usingComponents": {
+    "t-action-sheet": "tdesign-miniprogram/action-sheet/action-sheet",
+    "t-loading": "tdesign-miniprogram/loading/loading",
+    "t-icon": "tdesign-miniprogram/icon/icon",
+    "tabbar": "/components/tabbar/tabbar"
+  },
+  "navigationStyle": "custom",
+  "disableScroll": true
+}

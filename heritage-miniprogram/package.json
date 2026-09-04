@@ -1,0 +1,8 @@
+{
+  "name": "heritage-miniprogram",
+  "version": "1.0.0",
+  "description": "探古访迹微信小程序 - 基于 TDesign 组件库",
+  "dependencies": {
+    "tdesign-miniprogram": "^1.9.0"
+  }
+}

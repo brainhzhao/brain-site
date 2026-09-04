@@ -39,21 +39,51 @@
           <span class="rose-icon">🌹</span>
           <span>玫瑰</span>
         </router-link> -->
-        <router-link to="/solar-system" class="nav-link galaxy-link" @click="menuOpen = false">
-          <span class="galaxy-icon">🪐</span>
-          <span>太阳系</span>
-        </router-link>
-        <router-link to="/earth-moon" class="nav-link earth-link" @click="menuOpen = false">
-          <span class="earth-icon">🌍</span>
-          <span>地月系统</span>
-        </router-link>
-        <router-link to="/bookshelf" class="nav-link threebody-link" @click="menuOpen = false">
-          <span class="threebody-icon">📖</span>
-          <span>人物关系</span>
-        </router-link>
-        <router-link to="/ppt-editor" class="nav-link ppt-link" @click="menuOpen = false">
-          <span class="ppt-icon">📊</span>
-          <span>PPT</span>
+        <!-- 星系（二级菜单） -->
+        <div class="nav-group galaxy-group">
+          <span class="nav-link galaxy-link nav-parent">
+            <span class="galaxy-icon">🪐</span>
+            <span>星系</span>
+            <svg class="caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </span>
+          <div class="dropdown">
+            <router-link to="/solar-system" class="nav-link galaxy-link" @click="menuOpen = false">
+              <span class="galaxy-icon">🪐</span>
+              <span>太阳系</span>
+            </router-link>
+            <router-link to="/earth-moon" class="nav-link earth-link" @click="menuOpen = false">
+              <span class="earth-icon">🌍</span>
+              <span>地月系统</span>
+            </router-link>
+          </div>
+        </div>
+
+        <!-- 读书（二级菜单） -->
+        <div class="nav-group reading-group">
+          <span class="nav-link reading-link nav-parent">
+            <span class="reading-icon">📚</span>
+            <span>读书</span>
+            <svg class="caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </span>
+          <div class="dropdown">
+            <router-link to="/bookshelf" class="nav-link threebody-link" @click="menuOpen = false">
+              <span class="threebody-icon">📖</span>
+              <span>书籍人物关系</span>
+            </router-link>
+            <router-link to="/ppt-editor" class="nav-link ppt-link" @click="menuOpen = false">
+              <span class="ppt-icon">📊</span>
+              <span>PPT制作</span>
+            </router-link>
+          </div>
+        </div>
+
+        <router-link to="/heritage" class="nav-link heritage-link" @click="menuOpen = false">
+          <span class="heritage-icon">🗺️</span>
+          <span>探古</span>
         </router-link>
       </div>
 
@@ -338,6 +368,120 @@ onUnmounted(() => {
   50% { transform: translateY(-3px) rotate(-8deg); }
 }
 
+/* 探古菜单特效 */
+.heritage-link {
+  position: relative;
+  overflow: hidden;
+}
+
+.heritage-link .heritage-icon {
+  font-size: 18px;
+  animation: heritageSway 3.5s ease-in-out infinite;
+}
+
+.heritage-link:hover {
+  background: rgba(201, 160, 99, 0.1) !important;
+  color: #d4af7a !important;
+}
+
+.heritage-link.router-link-active {
+  background: rgba(201, 160, 99, 0.15) !important;
+  color: #d4af7a !important;
+}
+
+.heritage-link.router-link-active::after {
+  background: linear-gradient(90deg, #d4af7a, #c9a063) !important;
+}
+
+@keyframes heritageSway {
+  0%, 100% { transform: translateY(0) rotate(-5deg); }
+  50% { transform: translateY(-3px) rotate(5deg); }
+}
+
+/* 二级下拉菜单 */
+.nav-group {
+  position: relative;
+}
+
+.nav-parent {
+  cursor: default;
+}
+
+.caret {
+  transition: transform 0.3s ease;
+  opacity: 0.55;
+}
+
+.nav-group:hover .caret {
+  transform: rotate(180deg);
+  opacity: 1;
+}
+
+.dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%) translateY(-6px);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 168px;
+  padding: 8px;
+  background: rgba(16, 16, 40, 0.95);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(102, 126, 234, 0.18);
+  border-radius: 14px;
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s;
+}
+
+.nav-group:hover .dropdown {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+
+.dropdown .nav-link {
+  white-space: nowrap;
+  justify-content: flex-start;
+  padding: 9px 14px;
+}
+
+/* 读书菜单特效 */
+.reading-link {
+  position: relative;
+  overflow: hidden;
+}
+
+.reading-link .reading-icon {
+  font-size: 18px;
+  animation: readingFloat 3s ease-in-out infinite;
+}
+
+.reading-link:hover {
+  background: rgba(96, 200, 160, 0.1) !important;
+  color: #6cc8a0 !important;
+}
+
+.reading-link.router-link-active {
+  background: rgba(96, 200, 160, 0.15) !important;
+  color: #6cc8a0 !important;
+}
+
+.reading-link.router-link-active::after {
+  background: linear-gradient(90deg, #6cc8a0, #3aa874) !important;
+}
+
+@keyframes readingFloat {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-3px) rotate(8deg); }
+}
+
 /* 移动端菜单 */
 .menu-toggle {
   display: none;
@@ -402,6 +546,37 @@ onUnmounted(() => {
   .nav-link {
     font-size: 1.2rem;
     padding: 14px 32px;
+  }
+
+  /* 移动端：下拉菜单静态展开 */
+  .nav-group {
+    width: 100%;
+  }
+
+  .nav-parent {
+    justify-content: center;
+    font-size: 1.2rem;
+    padding: 14px 32px;
+  }
+
+  .dropdown {
+    position: static;
+    transform: none;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    backdrop-filter: none;
+    padding: 4px 0 8px;
+    min-width: 0;
+  }
+
+  .dropdown .nav-link {
+    font-size: 1rem;
+    padding: 10px 24px;
+    justify-content: center;
   }
 }
 </style>

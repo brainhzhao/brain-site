@@ -1,0 +1,141 @@
+<view class="map-page theme-{{theme}}">
+  <!-- 返回按钮 -->
+  <view class="back-btn" bindtap="goBack" style="top: {{statusBarHeight + 12}}px" hover-class="back-btn-hover">
+    <text class="back-icon">‹</text>
+  </view>
+
+  <!-- 底图切换：3D 标准图 / 卫星图 -->
+  <view class="layer-switch" style="top: {{layerTop}}px">
+    <view class="layer-btn {{mapMode === '3d' ? 'active' : ''}}"
+          bindtap="setMapMode" data-mode="3d" hover-class="layer-hover">3D</view>
+    <view class="layer-btn {{mapMode === 'satellite' ? 'active' : ''}}"
+          bindtap="setMapMode" data-mode="satellite" hover-class="layer-hover">卫星</view>
+  </view>
+
+  <!-- 遗址切换条 -->
+  <view class="site-bar" wx:if="{{sites.length > 1}}" style="top: {{statusBarHeight + 12}}px">
+    <scroll-view scroll-x class="site-scroll" enhanced show-scrollbar="{{false}}">
+      <view class="site-chip {{index === activeSiteIndex ? 'active' : ''}}"
+            wx:for="{{sites}}" wx:key="id"
+            bindtap="onSiteTap" data-index="{{index}}">
+        {{item.name}}
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 地图 -->
+  <map
+    id="heritageMap"
+    class="map"
+    longitude="{{centerLng}}"
+    latitude="{{centerLat}}"
+    scale="{{scale}}"
+    markers="{{markers}}"
+    enable-zoom="{{true}}"
+    enable-scroll="{{true}}"
+    show-location="{{false}}"
+    enable-satellite="{{mapMode === 'satellite'}}"
+    enable-3D="{{mapMode === '3d'}}"
+    enable-overlooking="{{mapMode === '3d'}}"
+    enable-rotate="{{mapMode === '3d'}}"
+    bindmarkertap="onMarkerTap"
+    bindregionchange="onRegionChange"
+  >
+    <!-- 自定义标签：半透明名称 + 引线指向圆点 -->
+    <cover-view slot="callout">
+      <cover-view wx:for="{{markers}}" wx:key="id" marker-id="{{item.id}}" class="cc">
+        <cover-view class="cc-name">{{item.pointName}}</cover-view>
+        <cover-view class="cc-stem"></cover-view>
+      </cover-view>
+    </cover-view>
+  </map>
+
+  <!-- 类别筛选 -->
+  <scroll-view scroll-x class="cat-bar" wx:if="{{categories.length}}" enhanced show-scrollbar="{{false}}">
+    <view class="cat-tag {{activeCats[item.code] ? 'active' : ''}}"
+          wx:for="{{categories}}" wx:key="code"
+          style="--c: {{item.color}}"
+          bindtap="toggleCat" data-code="{{item.code}}">
+      <text class="cat-dot" style="background: {{item.color}}"></text>
+      <text class="cat-label">{{item.label}}</text>
+    </view>
+  </scroll-view>
+
+  <!-- 底部点位抽屉 -->
+  <view class="drawer {{drawerOpen ? 'open' : ''}}">
+    <view class="drawer-handle" bindtap="toggleDrawer">
+      <text class="drawer-title">坐标点 ({{filteredPoints.length}})</text>
+      <text class="drawer-tip">点图上圆点即导航 · 长按此项选地图</text>
+      <text class="drawer-arrow">{{drawerOpen ? '收起 ▼' : '展开 ▲'}}</text>
+    </view>
+    <scroll-view class="drawer-list" scroll-y wx:if="{{drawerOpen}}">
+      <view class="pt-item {{activePointId === item.id ? 'active' : ''}}"
+            wx:for="{{filteredPoints}}" wx:key="id"
+            bindtap="flyToPoint" bindlongpress="onItemLongPress"
+            data-id="{{item.id}}" hover-class="pt-hover">
+        <text class="pt-dot" style="background: {{catColorMap[item.category]}}"></text>
+        <view class="pt-info">
+          <text class="pt-name">{{item.name}}</text>
+          <text class="pt-area">{{item.area}}</text>
+        </view>
+        <text class="pt-cat">{{catLabelMap[item.category]}}</text>
+      </view>
+      <view class="pt-empty" wx:if="{{!filteredPoints.length}}">
+        <text>无匹配点位</text>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 导航选择面板 -->
+  <t-action-sheet
+    visible="{{navVisible}}"
+    items="{{navItems}}"
+    bind:selected="onNavSelect"
+    bind:cancel="onNavCancel"
+    bind:close="onNavCancel"
+  />
+
+  <!-- 点位详情弹框（点圆点 -> 看介绍 -> 点导航） -->
+  <view class="detail-mask" wx:if="{{detailVisible}}" bindtap="closeDetail">
+    <view class="detail-panel" catchtap="noop">
+      <view class="detail-close" bindtap="closeDetail" hover-class="btn-hover">
+        <text class="close-icon">✕</text>
+      </view>
+
+      <view class="detail-head">
+        <view class="detail-title-row">
+          <text class="detail-name">{{detailPoint.name}}</text>
+          <view class="detail-cat"
+                style="background: {{catColorMap[detailPoint.category]}}22; border-color: {{catColorMap[detailPoint.category]}}">
+            <text class="detail-cat-text" style="color: {{catColorMap[detailPoint.category]}}">{{catLabelMap[detailPoint.category]}}</text>
+          </view>
+        </view>
+        <text class="detail-area">{{detailPoint.area}}</text>
+      </view>
+
+      <scroll-view class="detail-body" scroll-y>
+        <text class="detail-desc">{{detailPoint.description}}</text>
+        <view class="detail-coord">
+          <text class="coord-label">坐标</text>
+          <text class="coord-value">{{detailPoint.lngNum}}, {{detailPoint.latNum}}</text>
+        </view>
+      </scroll-view>
+
+      <view class="detail-actions">
+        <view class="detail-btn primary" bindtap="navFromDetail" hover-class="btn-hover">
+          <text class="btn-icon">🧭</text>
+          <text>导航前往</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 加载 -->
+  <view class="loading-mask" wx:if="{{loading}}">
+    <t-loading theme="circular" size="48rpx" />
+    <text class="loading-text">加载坐标数据…</text>
+  </view>
+
+  <!-- 底部悬浮导航 -->
+  <tabbar active="map" />
+</view>
