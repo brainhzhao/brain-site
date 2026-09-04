@@ -1,9 +1,12 @@
 com/brain/blog/mapper/BookCharacterMapper.class
+com/brain/blog/service/HeritageService.class
 com/brain/blog/config/MybatisPlusConfig$1.class
 com/brain/blog/service/CategoryService.class
 com/brain/blog/entity/TimelineEra.class
 com/brain/blog/entity/Book.class
 com/brain/blog/entity/CharacterRelation.class
+com/brain/blog/entity/HeritageSite.class
+com/brain/blog/mapper/HeritagePointMapper.class
 com/brain/blog/mapper/CategoryMapper.class
 com/brain/blog/controller/StatsController.class
 com/brain/blog/BlogApplication.class
@@ -12,6 +15,7 @@ com/brain/blog/entity/Article.class
 com/brain/blog/controller/ProfileController.class
 com/brain/blog/entity/BookCharacter.class
 com/brain/blog/controller/ArticleController.class
+com/brain/blog/entity/HeritagePoint.class
 com/brain/blog/config/CorsConfig.class
 com/brain/blog/mapper/CharacterGroupMapper.class
 com/brain/blog/entity/TimelineEvent.class
@@ -21,6 +25,7 @@ com/brain/blog/common/PageRequest.class
 com/brain/blog/mapper/TimelineEraMapper.class
 com/brain/blog/mapper/TimelineEventMapper.class
 com/brain/blog/entity/CharacterGroup.class
+com/brain/blog/mapper/HeritageSiteMapper.class
 com/brain/blog/service/ArticleService.class
 com/brain/blog/config/GlobalExceptionHandler.class
 com/brain/blog/entity/Profile.class
@@ -30,5 +35,6 @@ com/brain/blog/mapper/BookMapper.class
 com/brain/blog/entity/Category.class
 com/brain/blog/controller/BookController.class
 com/brain/blog/controller/CategoryController.class
+com/brain/blog/controller/HeritageController.class
 com/brain/blog/service/ProfileService.class
 com/brain/blog/service/BookService.class
