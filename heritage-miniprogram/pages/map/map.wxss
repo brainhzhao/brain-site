@@ -308,6 +308,7 @@
   display: flex;
   flex-direction: column;
   padding: 0 0 28rpx;
+  overflow: hidden;      /* 兜底：任何溢出都裁在圆角内，不会跑到弹窗外 */
   animation: detailIn 0.26s cubic-bezier(0.23, 1, 0.32, 1);
 }
 
@@ -372,24 +373,37 @@
 }
 
 .detail-body {
-  flex: 1;
+  /* flex item 默认 min-height:auto，不会收缩到内容高度以下，
+     导致 max-height 失效、长文本撑破弹窗。设 0 后高度约束才生效，
+     scroll-view 才能正常滚动。 */
+  flex: 1 1 auto;
+  min-height: 0;
   max-height: 42vh;
-  padding: 0 36rpx 8rpx;
+  width: 100%;
+  /* 注意：横向 padding 不能放在 scroll-view 上——
+     微信里其内部 width:100% 会参照含 padding 的宽度，
+     导致文字比可见区宽出 padding 的量、在边缘被裁字。
+     内边距改由 .detail-desc / .detail-coord 自带。 */
 }
 .detail-desc {
   display: block;
   font-size: 27rpx;
   line-height: 1.75;
   color: var(--text, #e8e8f0);   /* 正文用主色，毛玻璃上更清晰 */
-  white-space: pre-wrap;   /* 保留 description 里的换行 */
+  width: 100%;                /* 明确宽度约束，否则 text 不会在容器边换行 */
+  padding: 0 36rpx 8rpx;      /* 内边距放在内容上（scroll-view 的 padding 会导致裁字） */
+  white-space: pre-wrap;      /* 保留 description 里的换行 */
+  /* 小程序 text 组件下中文断行依赖 break-all；
+     用 normal 时中文不换行，会横向溢出容器。 */
   word-break: break-all;
+  overflow-wrap: break-word;
 }
 
 .detail-coord {
   display: flex;
   align-items: center;
   gap: 14rpx;
-  margin-top: 24rpx;
+  margin: 24rpx 36rpx 0;   /* 横向 36rpx：scroll-view 已无 padding，须自带 */
   padding: 16rpx 20rpx;
   border-radius: 14rpx;
   background: var(--item-bg, rgba(255, 255, 255, 0.03));
@@ -402,6 +416,7 @@
 }
 .coord-value {
   flex: 1;
+  min-width: 0;       /* 同 flex 陷阱：不设 0 则长坐标不收缩，会顶开布局 */
   font-size: 23rpx;
   color: var(--gold, #d4af7a);
   font-family: "SF Mono", Menlo, monospace;
