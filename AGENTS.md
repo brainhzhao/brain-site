@@ -26,6 +26,7 @@ brain/
 │   ├── API.md               13 个 REST 接口契约
 │   ├── DATABASE.md          9 张表的数据模型
 │   ├── CONVENTIONS.md       编码规约 / 命名 / 反模式
+│   └── CONTRA.md            /contra 魂斗罗复刻说明
 │   └── DEPLOYMENT.md        部署 & 运维 runbook
 ├── backend/                 Spring Boot 后端
 │   └── src/main/java/com/brain/blog/
@@ -37,8 +38,10 @@ brain/
 │       └── config/          Cors / 全局异常 / MP 配置
 ├── front/                   Vue 3 前端
 │   └── src/
-│       ├── views/           页面组件（11 个）
+│       ├── views/           页面组件（15 个）
 │       ├── components/      公共组件（Navbar / Footer）
+│       ├── game/
+│       │   └── contra/      红白机《魂斗罗》复刻（16 个模块，纯 Canvas 2D）
 │       ├── router/          路由配置
 │       ├── api/             Axios 封装
 │       └── styles/          全局样式
@@ -73,6 +76,7 @@ npm run build                  # 产物输出到 dist/
 | 加/改一个接口 | `controller/` + `service/` | `docs/API.md` |
 | 改数据库字段 | `entity/` + `schema*.sql` | `docs/DATABASE.md` |
 | 加一个前端页面 | `front/src/views/` + `router/index.js` | `docs/ARCHITECTURE.md` |
+| 改魂斗罗游戏 | `front/src/game/contra/`（入口 `game.js`） | `docs/CONTRA.md` |
 | 调前端样式/页脚 | `front/src/components/` `styles/global.css` | `docs/CONVENTIONS.md` |
 | 加一本可视化的书 | `schema-book*.sql` + 复用通用组件 | `docs/DATABASE.md` |
 | 部署上线 | `deploy/` | `docs/DEPLOYMENT.md` |
@@ -83,7 +87,8 @@ npm run build                  # 产物输出到 dist/
 
 1. **统一响应**：所有后端接口必须返回 `Result<T>`，不要裸返实体。
 2. **逻辑删除**：`article` 表用 `deleted` 字段逻辑删除，禁止物理删除。
-3. **沉浸模式**：新增 3D/特效页面时，在路由 `meta.immersive: true` —— 否则导航栏/页脚会遮挡。
+3. **沉浸模式**：新增 3D/特效页面时，在路由 `meta.immersive: true` —— 否则导航栏/页脚会遮挡。（`/contra` 已如此配置）
+3.1 **游戏是纯前端**：`front/src/game/contra/` 不依赖后端与数据库，关卡数据写在 `levels.js` 里，改完必须 `npm run build`。
 4. **数据驱动可视化**：书籍/人物/关系/时间线全部存 MySQL，前端通过 `bookApi` 动态加载，**不要硬编码数据到 .vue**。
 5. **改前端必重新 build 再部署**：Footer 等组件被打进 JS chunk，源码改完不 build 线上不生效。
 6. **改动最小化**：优先 `replace_in_file` 局部修改，不要整体重写大文件（多个 .vue 超过 1000 行）。

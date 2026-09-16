@@ -49,17 +49,24 @@
 
 | 目录 | 职责 |
 |------|------|
-| `views/` | 11 个页面级组件 |
+| `views/` | 15 个页面级组件 |
 | `components/` | `Navbar.vue`（滚动变色/移动端汉堡）、`Footer.vue`（含 ICP 备案号） |
 | `router/index.js` | 路由表，`meta.immersive` 控制沉浸模式 |
 | `api/index.js` | Axios 实例，响应拦截器自动解包 `res.data` |
 | `App.vue` | 根组件：背景粒子、沉浸逻辑、页面切换动画、回到顶部 |
+| `game/contra/` | 红白机《魂斗罗》复刻（纯 Canvas 2D，16 个模块，见 `docs/CONTRA.md`） |
 
 ### 沉浸模式（Immersive Mode）
 路由 `meta.immersive: true` 时：
 - 隐藏 `Navbar` 与 `Footer`
 - 鼠标移近页面顶部时导航浮现
 - 用于全屏 Three.js / 特效页面（太阳系、人物关系图、玫瑰花）
+- 也用于 `/contra` 游戏页（导航栏改为鼠标移近顶部时浮现）
+
+### 魂斗罗游戏（`/contra`）
+纯前端、无后端依赖：路由 `/contra`（`meta.immersive`）→ `views/Contra.vue` 挂载全屏 canvas
+→ `game/contra/game.js` 以固定 60Hz 步进 → `sideStage`/`baseStage` 计算 → `render*.js` 绘制到 256×224 离屏画布再放大。
+细节见 `docs/CONTRA.md`。
 
 ## 4. 典型请求链路（以"打开文章详情"为例）
 

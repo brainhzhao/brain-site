@@ -86,6 +86,12 @@ const routes = [
     name: 'HeritageSite',
     component: () => import('../views/HeritageMap.vue'),
     meta: { immersive: true }
+  },
+  {
+    path: '/contra',
+    name: 'Contra',
+    component: () => import('../views/Contra.vue'),
+    meta: { immersive: true }
   }
 ]
 
