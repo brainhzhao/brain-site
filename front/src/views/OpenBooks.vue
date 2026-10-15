@@ -19,7 +19,7 @@
           <input
             v-model="keyword"
             type="search"
-            placeholder="输入书名 / 作者 / ISBN，例如 Pride and Prejudice"
+            placeholder="建议用英文书名 / 作者搜索，例如 Pride and Prejudice"
             aria-label="搜索电子书"
           />
           <button type="button" class="clear-btn" v-if="keyword" @click="clearSearch">清空</button>
@@ -77,7 +77,7 @@
       </template>
 
       <div v-else-if="!loading && searched && !error" class="state empty">
-        没有找到相关资源，试试其他关键词吧
+        没有找到相关资源。Project Gutenberg 以英文公版书为主，中文书收录较少；建议改用英文书名或作者搜索。
       </div>
 
       <div v-else-if="!searched && !error" class="suggestions">
@@ -136,7 +136,7 @@ const loading = ref(false)
 const loadingId = ref('')
 const searched = ref(false)
 const error = ref('')
-const suggestions = ['Pride and Prejudice', 'Sherlock Holmes', 'Jane Austen', '鲁迅', '西游记']
+const suggestions = ['Pride and Prejudice', 'Sherlock Holmes', 'Jane Austen', 'Moby Dick', '西游记']
 const fileDialog = reactive({ visible: false, title: '', author: '', files: [] })
 
 const totalPages = computed(() => Math.max(1, Math.ceil(total.value / limit)))
