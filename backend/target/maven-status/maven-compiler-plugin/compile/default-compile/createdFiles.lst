@@ -16,6 +16,7 @@ com/brain/blog/controller/ProfileController.class
 com/brain/blog/entity/BookCharacter.class
 com/brain/blog/controller/ArticleController.class
 com/brain/blog/entity/HeritagePoint.class
+com/brain/blog/service/OpenBookService.class
 com/brain/blog/config/CorsConfig.class
 com/brain/blog/mapper/CharacterGroupMapper.class
 com/brain/blog/entity/TimelineEvent.class
@@ -23,6 +24,7 @@ com/brain/blog/mapper/ProfileMapper.class
 com/brain/blog/common/Result.class
 com/brain/blog/common/PageRequest.class
 com/brain/blog/mapper/TimelineEraMapper.class
+com/brain/blog/controller/OpenBookController.class
 com/brain/blog/mapper/TimelineEventMapper.class
 com/brain/blog/entity/CharacterGroup.class
 com/brain/blog/mapper/HeritageSiteMapper.class
