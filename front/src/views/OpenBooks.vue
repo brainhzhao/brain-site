@@ -5,7 +5,7 @@
         <h1 class="page-title">
           <span class="gradient-text">全网电子书</span>
         </h1>
-        <p class="page-desc">搜索 Open Library / Internet Archive 的开放电子书资源，公版书可直接下载</p>
+        <p class="page-desc">搜索 Project Gutenberg 的开放电子书资源，公版书可直接下载</p>
       </div>
     </header>
 
@@ -31,7 +31,7 @@
 
       <div class="source-note">
         <span class="dot"></span>
-        只收录开放访问资源；标注 <strong>可借阅</strong> 的书需前往官方页面登录借阅，站点不提供下载直链。
+        收录 Project Gutenberg 公版/开放访问资源，提供 EPUB、Kindle 等官方直链；本站仅索引，不代理、不存储文件。
       </div>
 
       <div v-if="error" class="state error">{{ error }}</div>

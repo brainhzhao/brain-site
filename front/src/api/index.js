@@ -54,7 +54,7 @@ export const bookApi = {
   getTimeline: (bookId) => api.get(`/book/${bookId}/timeline`)
 }
 
-// 全网电子书 API（Open Library / Internet Archive）
+// 全网电子书 API（Project Gutenberg OPDS）
 export const openBookApi = {
   search: (keyword, page = 1, limit = 20) =>
     api.get('/open-book/search', { params: { keyword, page, limit } }),

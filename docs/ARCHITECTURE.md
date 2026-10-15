@@ -71,11 +71,11 @@
 
 ### 全网电子书搜索（`/open-books`）
 路由 `/open-books`（普通页面）→ `views/OpenBooks.vue` → `openBookApi.search()` →
-`GET /api/open-book/search` → `OpenBookService` 请求 Open Library Search API。
-用户点击“下载”后，再调用 `/open-book/files` 获取 Internet Archive Metadata API
-中的 PDF / EPUB / TXT / MOBI / DJVU 文件列表，前端弹窗展示直链。
+`GET /api/open-book/search` → `OpenBookService` 请求 Project Gutenberg OPDS 搜索接口。
+用户点击“下载”后，再调用 `/open-book/files` 获取该书 OPDS 条目中的
+EPUB / MOBI 官方下载链接，前端弹窗展示直链。
 
-只开放公有领域 / 公共访问资源；`borrowable` 书籍仅跳转 Open Library 官方借阅页。
+只收录 Project Gutenberg 公有领域 / 公共访问资源；本站仅索引，不代理、不存储文件。
 
 ### AI 安全中心（`/ai-security`）
 纯前端 Demo、无后端依赖：路由 `/ai-security`（`meta.immersive`）→ `views/AiSecurityCenter.vue`
