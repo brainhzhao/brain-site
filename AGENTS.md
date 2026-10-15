@@ -38,7 +38,8 @@ brain/
 │       └── config/          Cors / 全局异常 / MP 配置
 ├── front/                   Vue 3 前端
 │   └── src/
-│       ├── views/           页面组件（15 个）
+│       ├── views/           页面组件（16 个）
+│       │   └── ai-security/ AI 安全中心 Demo（TDesign，纯前端）
 │       ├── components/      公共组件（Navbar / Footer）
 │       ├── game/
 │       │   └── contra/      红白机《魂斗罗》复刻（16 个模块，纯 Canvas 2D）
@@ -76,6 +77,8 @@ npm run build                  # 产物输出到 dist/
 | 加/改一个接口 | `controller/` + `service/` | `docs/API.md` |
 | 改数据库字段 | `entity/` + `schema*.sql` | `docs/DATABASE.md` |
 | 加一个前端页面 | `front/src/views/` + `router/index.js` | `docs/ARCHITECTURE.md` |
+| 改 AI 安全中心 | `front/src/views/AiSecurityCenter.vue` + `views/ai-security/` | `docs/ARCHITECTURE.md` |
+| 改全网电子书搜索 | `front/src/views/OpenBooks.vue` + `OpenBookService.java` | `docs/API.md` |
 | 改魂斗罗游戏 | `front/src/game/contra/`（入口 `game.js`） | `docs/CONTRA.md` |
 | 调前端样式/页脚 | `front/src/components/` `styles/global.css` | `docs/CONVENTIONS.md` |
 | 加一本可视化的书 | `schema-book*.sql` + 复用通用组件 | `docs/DATABASE.md` |

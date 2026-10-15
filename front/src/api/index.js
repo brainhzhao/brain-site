@@ -54,6 +54,13 @@ export const bookApi = {
   getTimeline: (bookId) => api.get(`/book/${bookId}/timeline`)
 }
 
+// 全网电子书 API（Open Library / Internet Archive）
+export const openBookApi = {
+  search: (keyword, page = 1, limit = 20) =>
+    api.get('/open-book/search', { params: { keyword, page, limit } }),
+  files: (identifier) => api.get('/open-book/files', { params: { identifier } })
+}
+
 // 探古地图 API
 export const heritageApi = {
   getSites: () => api.get('/heritage/sites'),

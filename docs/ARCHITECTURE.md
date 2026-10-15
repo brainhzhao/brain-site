@@ -49,9 +49,10 @@
 
 | 目录 | 职责 |
 |------|------|
-| `views/` | 15 个页面级组件 |
+| `views/` | 16 个页面级组件 |
 | `components/` | `Navbar.vue`（滚动变色/移动端汉堡）、`Footer.vue`（含 ICP 备案号） |
 | `router/index.js` | 路由表，`meta.immersive` 控制沉浸模式 |
+| `views/ai-security/` | AI 安全中心 Demo 数据与三个功能页（TDesign 组件实现，纯前端） |
 | `api/index.js` | Axios 实例，响应拦截器自动解包 `res.data` |
 | `App.vue` | 根组件：背景粒子、沉浸逻辑、页面切换动画、回到顶部 |
 | `game/contra/` | 红白机《魂斗罗》复刻（纯 Canvas 2D，16 个模块，见 `docs/CONTRA.md`） |
@@ -67,6 +68,23 @@
 纯前端、无后端依赖：路由 `/contra`（`meta.immersive`）→ `views/Contra.vue` 挂载全屏 canvas
 → `game/contra/game.js` 以固定 60Hz 步进 → `sideStage`/`baseStage` 计算 → `render*.js` 绘制到 256×224 离屏画布再放大。
 细节见 `docs/CONTRA.md`。
+
+### 全网电子书搜索（`/open-books`）
+路由 `/open-books`（普通页面）→ `views/OpenBooks.vue` → `openBookApi.search()` →
+`GET /api/open-book/search` → `OpenBookService` 请求 Open Library Search API。
+用户点击“下载”后，再调用 `/open-book/files` 获取 Internet Archive Metadata API
+中的 PDF / EPUB / TXT / MOBI / DJVU 文件列表，前端弹窗展示直链。
+
+只开放公有领域 / 公共访问资源；`borrowable` 书籍仅跳转 Open Library 官方借阅页。
+
+### AI 安全中心（`/ai-security`）
+纯前端 Demo、无后端依赖：路由 `/ai-security`（`meta.immersive`）→ `views/AiSecurityCenter.vue`
+使用 TDesign Vue Next 的 `Layout / Menu / Table / Tag / Switch / Slider` 等组件实现腾讯云控制台风格，并按左侧导航切换：
+- `OverviewTab.vue` — 安全评分、调用/攻击趋势、威胁分布、模型与事件表
+- `PolicyTab.vue` — 输入/输出策略开关、攻击面发现、操作审计
+- `PurchaseTab.vue` — 包月/包年/试用套餐、资源包与订单确认、历史订单
+
+演示数据统一放在 `views/ai-security/demoData.js`，不会调用后端接口或发起真实支付。
 
 ## 4. 典型请求链路（以"打开文章详情"为例）
 

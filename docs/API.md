@@ -55,6 +55,19 @@
 
 ---
 
+## 6. 全网电子书（`/api/open-book`）
+
+> 数据源：Open Library Search API + Internet Archive Metadata API。只提供**公版 / 开放访问**电子书直链；受版权保护、仅可借阅的书返回官方详情页，由用户自行登录借阅。
+
+| 方法 | 路径 | 入参 | 返回 | 说明 |
+|------|------|------|------|------|
+| GET | `/open-book/search` | `keyword, page?=1, limit?=20` | `{ total, page, limit, books[] }` | 搜索全网开放书目；`books[].downloadable=true` 表示存在可下载文件 |
+| GET | `/open-book/files` | `identifier` | `{ identifier, server, dir, downloads[] }` | 获取某本书的 PDF / EPUB / TXT / MOBI / DJVU 下载列表 |
+
+前端封装：`openBookApi.search(keyword, page, limit)` / `files(identifier)`
+
+---
+
 ## 约定速记
 
 - **新增接口** 必须返回 `Result`，禁止裸返实体或 `ResponseEntity`。

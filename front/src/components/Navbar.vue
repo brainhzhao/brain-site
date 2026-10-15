@@ -74,6 +74,10 @@
               <span class="threebody-icon">📖</span>
               <span>书籍人物关系</span>
             </router-link>
+            <router-link to="/open-books" class="nav-link openbook-link" @click="menuOpen = false">
+              <span class="openbook-icon">🔎</span>
+              <span>全网电子书</span>
+            </router-link>
             <router-link to="/ppt-editor" class="nav-link ppt-link" @click="menuOpen = false">
               <span class="ppt-icon">📊</span>
               <span>PPT制作</span>
