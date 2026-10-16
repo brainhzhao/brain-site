@@ -5,7 +5,7 @@
         <h1 class="page-title">
           <span class="gradient-text">全网电子书</span>
         </h1>
-        <p class="page-desc">搜索 Project Gutenberg 的开放电子书资源，公版书可直接下载</p>
+        <p class="page-desc">聚合搜索 Project Gutenberg、书格等开放电子书资源，公版书可直接下载</p>
       </div>
     </header>
 
@@ -19,7 +19,7 @@
           <input
             v-model="keyword"
             type="search"
-            placeholder="建议用英文书名 / 作者搜索，例如 Pride and Prejudice"
+            placeholder="输入书名 / 作者，例如：论语、红楼梦、Pride and Prejudice"
             aria-label="搜索电子书"
           />
           <button type="button" class="clear-btn" v-if="keyword" @click="clearSearch">清空</button>
@@ -31,13 +31,16 @@
 
       <div class="source-note">
         <span class="dot"></span>
-        收录 Project Gutenberg 公版/开放访问资源，提供 EPUB、Kindle 等官方直链；本站仅索引，不代理、不存储文件。
+        聚合 Project Gutenberg（英文公版，EPUB / Kindle）与书格（中文古籍公版，PDF）等开放书库；本站仅索引，不代理、不存储文件。
       </div>
 
       <div v-if="error" class="state error">{{ error }}</div>
 
       <template v-if="books.length">
-        <div class="result-meta">共找到 {{ total }} 本 · 第 {{ page }} / {{ totalPages }} 页</div>
+        <div class="result-meta">
+          共找到 {{ total }} 本 · 第 {{ page }} / {{ totalPages }} 页
+          <span v-if="sourceCounts" class="source-counts">（{{ sourceCounts }}）</span>
+        </div>
         <div class="books-grid">
           <article v-for="(book, index) in books" :key="book.id + '-' + index" class="book-card">
             <div class="cover">
@@ -52,6 +55,10 @@
               <span class="access" :class="book.access">{{ accessText(book) }}</span>
             </div>
             <div class="content">
+              <div class="meta-row">
+                <span class="source-badge">{{ book.sourceName || '开放书库' }}</span>
+                <span v-if="book.format" class="format-badge">{{ book.format }}</span>
+              </div>
               <h3>{{ book.title }}</h3>
               <p class="author">{{ book.author || '未知作者' }}</p>
               <p class="year" v-if="book.year">{{ book.year }} 年首次出版</p>
@@ -77,7 +84,7 @@
       </template>
 
       <div v-else-if="!loading && searched && !error" class="state empty">
-        没有找到相关资源。Project Gutenberg 以英文公版书为主，中文书收录较少；建议改用英文书名或作者搜索。
+        没有找到相关资源，试试其他书名或作者关键词。
       </div>
 
       <div v-else-if="!searched && !error" class="suggestions">
@@ -130,16 +137,22 @@ import { openBookApi } from '../api'
 const keyword = ref('')
 const books = ref([])
 const total = ref(0)
+const gutenbergTotal = ref(0)
+const shugeTotal = ref(0)
 const page = ref(1)
 const limit = 20
 const loading = ref(false)
 const loadingId = ref('')
 const searched = ref(false)
 const error = ref('')
-const suggestions = ['Pride and Prejudice', 'Sherlock Holmes', 'Jane Austen', 'Moby Dick', '西游记']
+const suggestions = ['论语', '红楼梦', '西游记', 'Pride and Prejudice', 'Sherlock Holmes']
 const fileDialog = reactive({ visible: false, title: '', author: '', files: [] })
 
-const totalPages = computed(() => Math.max(1, Math.ceil(total.value / limit)))
+const totalPages = ref(1)
+const sourceCounts = computed(() => {
+  if (!gutenbergTotal.value && !shugeTotal.value) return ''
+  return `书格 ${shugeTotal.value} · Gutenberg ${gutenbergTotal.value}`
+})
 
 const search = async (targetPage = 1) => {
   if (!keyword.value.trim()) return
@@ -149,11 +162,17 @@ const search = async (targetPage = 1) => {
     const data = await openBookApi.search(keyword.value.trim(), targetPage, limit)
     books.value = data?.books || []
     total.value = data?.total || 0
+    gutenbergTotal.value = data?.gutenbergTotal || 0
+    shugeTotal.value = data?.shugeTotal || 0
     page.value = data?.page || targetPage
+    totalPages.value = data?.totalPages || Math.max(1, Math.ceil(total.value / limit))
     searched.value = true
   } catch (e) {
     books.value = []
     total.value = 0
+    gutenbergTotal.value = 0
+    shugeTotal.value = 0
+    totalPages.value = 1
     error.value = e?.message || '搜索失败，请稍后重试'
   } finally {
     loading.value = false

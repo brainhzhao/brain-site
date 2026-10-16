@@ -57,12 +57,16 @@
 
 ## 6. 全网电子书（`/api/open-book`）
 
-> 数据源：Project Gutenberg OPDS。只提供**公版 / 开放访问**电子书官方直链；本站仅索引，不代理、不存储第三方文件。
+> 聚合数据源：
+> - **Project Gutenberg**（英文公版，OPDS，EPUB / Kindle 官方直链）
+> - **书格 Shuge.org**（中文古籍公版，OpenList 文件索引，PDF 官方直链）
+>
+> 本站仅索引，不代理、不存储第三方文件。后端并行搜索两个数据源；单个数据源失败时返回另一个源的可用结果，两个都失败才报错。
 
 | 方法 | 路径 | 入参 | 返回 | 说明 |
 |------|------|------|------|------|
-| GET | `/open-book/search` | `keyword, page?=1, limit?=20` | `{ total, page, limit, books[] }` | 搜索全网开放书目；`books[].downloadable=true` 表示存在可下载文件 |
-| GET | `/open-book/files` | `identifier` | `{ identifier, title, author, coverUrl, downloads[] }` | 获取某本书的 EPUB / MOBI 等官方下载列表 |
+| GET | `/open-book/search` | `keyword, page?=1, limit?=20` | `{ total, gutenbergTotal, shugeTotal, page, limit, totalPages, sourceError?, books[] }` | 聚合搜索开放书目；`limit` 表示每个数据源的分页大小，`books` 最多返回 `2 × limit` 条；`books[].source` 为 `gutenberg` / `shuge`，`downloadable=true` 表示存在可下载文件 |
+| GET | `/open-book/files` | `identifier` | `{ identifier, title, author, coverUrl, downloads[] }` | 获取某本书的下载列表。`identifier` 形如 `gutenberg:{id}` 或 `shuge:{path}` |
 
 前端封装：`openBookApi.search(keyword, page, limit)` / `files(identifier)`
 

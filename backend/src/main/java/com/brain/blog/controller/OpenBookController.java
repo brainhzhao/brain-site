@@ -29,7 +29,7 @@ public class OpenBookController {
     }
 
     /**
-     * 获取 Internet Archive 资源的可下载文件列表
+     * 获取开放电子书资源的可下载文件列表
      */
     @GetMapping("/files")
     public Result<Map<String, Object>> files(@RequestParam String identifier) throws Exception {
