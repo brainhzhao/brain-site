@@ -73,10 +73,11 @@
 路由 `/open-books`（普通页面）→ `views/OpenBooks.vue` → `openBookApi.search()` →
 `GET /api/open-book/search` → `OpenBookService` **并行搜索**：
 - Project Gutenberg OPDS：英文公版书，EPUB / MOBI；
-- 书格 Shuge.org OpenList：中文古籍公版，PDF。
+- 书格 Shuge.org OpenList：中文古籍公版，PDF；
+- GitHub Repository Search：开放电子书 / 文本仓库，ZIP。
 
 用户点击“下载”后，再调用 `/open-book/files`；后端按
-`identifier` 前缀（`gutenberg:` / `shuge:`）路由到对应数据源，返回官方下载直链，前端弹窗展示。`total` 是两个数据源计数之和；`limit` 表示每个数据源的每页大小，单次结果最多 `2 × limit` 条，`totalPages` 按数据源中较大的总数计算。
+`identifier` 前缀（`gutenberg:` / `shuge:` / `github:`）路由到对应数据源，返回官方下载直链，前端弹窗展示。`total` 是三个数据源当前结果数之和；`limit` 表示每个数据源的每页大小，单次结果最多 `3 × limit` 条。`githubTotal` 是过滤噪声后的当页仓库数，`totalPages` 按 Gutenberg / 书格中较大的总数计算。
 
 只收录公版 / 开放访问资源；单个数据源失败不影响另一个数据源结果；本站仅索引，不代理、不存储文件。
 

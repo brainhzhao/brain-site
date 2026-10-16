@@ -30,9 +30,10 @@ import java.util.regex.Pattern;
 /**
  * 开放电子书聚合搜索服务。
  *
- * 当前聚合两个公版 / 开放访问数据源：
+ * 当前聚合三个公版 / 开放访问数据源：
  * 1. Project Gutenberg：英文公版书，OPDS，EPUB / Kindle 直链。
  * 2. 书格 Shuge.org：中文古籍与公版数字图书馆，OpenList 文件索引，PDF 直链。
+ * 3. GitHub：开放电子书 / 文本仓库，提供仓库 ZIP 直链。
  *
  * 本站只做搜索与直链展示，不代理、不存储第三方文件。
  */
@@ -47,8 +48,11 @@ public class OpenBookService {
     private static final String SHUGE_SEARCH = SHUGE + "/api/fs/search";
     private static final String SHUGE_GET = SHUGE + "/api/fs/get";
     private static final String SHUGE_ROOT = "/书格网站资源";
+    private static final String GITHUB_API = "https://api.github.com";
+    private static final String GITHUB = "https://github.com";
     private static final String GUTENBERG_PREFIX = "gutenberg:";
     private static final String SHUGE_PREFIX = "shuge:";
+    private static final String GITHUB_PREFIX = "github:";
     private static final int HTTP_TIMEOUT = 15000;
     private static final int MAX_LIMIT = 50;
     private static final Pattern BOOK_ID = Pattern.compile("/ebooks/(\\d+)");
@@ -89,44 +93,58 @@ public class OpenBookService {
 
         SearchTask gutenbergTask = new SearchTask(() -> searchGutenberg(kw, safePage, safeLimit));
         SearchTask shugeTask = new SearchTask(() -> searchShuge(kw, safePage, safeLimit));
+        SearchTask githubTask = new SearchTask(() -> searchGithub(kw, safePage, safeLimit));
         gutenbergTask.start();
         shugeTask.start();
+        githubTask.start();
 
         List<Map<String, Object>> books = new ArrayList<>();
         int gutenbergTotal = 0;
         int shugeTotal = 0;
+        int githubTotal = 0;
         String sourceError = null;
+        SearchTask[] tasks = {gutenbergTask, shugeTask, githubTask};
 
-        for (SearchTask task : new SearchTask[]{gutenbergTask, shugeTask}) {
+        for (SearchTask task : tasks) {
             try {
                 Map<String, Object> result = task.get();
-                if (result != null) {
-                    books.addAll((List<Map<String, Object>>) result.get("books"));
-                    Long total = (Long) result.get("total");
-                    if ("gutenberg".equals(result.get("source"))) {
-                        gutenbergTotal = total == null ? 0 : total.intValue();
-                    } else {
-                        shugeTotal = total == null ? 0 : total.intValue();
-                    }
+                if (result == null) {
+                    continue;
+                }
+                List<Map<String, Object>> sourceBooks = (List<Map<String, Object>>) result.get("books");
+                if (sourceBooks != null) {
+                    books.addAll(sourceBooks);
+                }
+                Long total = (Long) result.get("total");
+                int count = total == null ? 0 : total.intValue();
+                String source = String.valueOf(result.get("source"));
+                if ("gutenberg".equals(source)) {
+                    gutenbergTotal = count;
+                } else if ("shuge".equals(source)) {
+                    shugeTotal = count;
+                } else {
+                    githubTotal = count;
                 }
             } catch (Exception e) {
                 sourceError = e.getMessage();
             }
         }
 
-        if (books.isEmpty() && gutenbergTotal == 0 && shugeTotal == 0
-                && gutenbergTask.failed() && shugeTask.failed()) {
+        if (books.isEmpty() && gutenbergTotal == 0 && shugeTotal == 0 && githubTotal == 0
+                && gutenbergTask.failed() && shugeTask.failed() && githubTask.failed()) {
             throw new IOException("开放书库暂时不可用，请稍后重试", gutenbergTask.error());
         }
 
         books.sort((a, b) -> Long.compare(number(b.get("score")), number(a.get("score"))));
+        // GitHub 返回过滤后的当页数量，不参与全量分页；分页仍以 Gutenberg / 书格为准。
         int maxSourceTotal = Math.max(gutenbergTotal, shugeTotal);
         int totalPages = (maxSourceTotal + safeLimit - 1) / safeLimit;
 
         Map<String, Object> result = new LinkedHashMap<>();
-        result.put("total", gutenbergTotal + shugeTotal);
+        result.put("total", gutenbergTotal + shugeTotal + githubTotal);
         result.put("gutenbergTotal", gutenbergTotal);
         result.put("shugeTotal", shugeTotal);
+        result.put("githubTotal", githubTotal);
         result.put("page", safePage);
         result.put("limit", safeLimit);
         result.put("totalPages", Math.max(1, totalPages));
@@ -145,6 +163,9 @@ public class OpenBookService {
         }
         if (id.startsWith(SHUGE_PREFIX)) {
             return shugeFiles(id.substring(SHUGE_PREFIX.length()));
+        }
+        if (id.startsWith(GITHUB_PREFIX)) {
+            return githubFiles(id.substring(GITHUB_PREFIX.length()));
         }
         throw new IllegalArgumentException("资源标识不合法");
     }
@@ -208,6 +229,108 @@ public class OpenBookService {
         result.put("total", data.path("total").asLong());
         result.put("books", books);
         return result;
+    }
+
+    private Map<String, Object> searchGithub(String keyword, int page, int limit) throws IOException {
+        String query = keyword + " in:name,description,topics";
+        String url = GITHUB_API + "/search/repositories?"
+                + "q=" + URLEncoder.encode(query, StandardCharsets.UTF_8.name())
+                + "&page=" + page + "&per_page=" + limit;
+        JsonNode root = getJson(url);
+
+        List<Map<String, Object>> books = new ArrayList<>();
+        for (JsonNode item : root.path("items")) {
+            String fullName = item.path("full_name").asText("");
+            if (fullName.isEmpty() || !githubBookMatches(keyword, item)) {
+                continue;
+            }
+            Map<String, Object> book = new LinkedHashMap<>();
+            book.put("id", GITHUB_PREFIX + fullName);
+            book.put("title", githubTitle(fullName, item));
+            book.put("author", item.path("owner").path("login").asText(null));
+            book.put("coverUrl", null);
+            book.put("access", "public");
+            book.put("downloadable", true);
+            book.put("identifier", GITHUB_PREFIX + fullName);
+            book.put("detailUrl", item.path("html_url").asText(GITHUB + "/" + fullName));
+            book.put("source", "github");
+            book.put("sourceName", "GitHub");
+            book.put("format", "REPO");
+            book.put("size", (long) item.path("size").asInt() * 1024);
+            book.put("score", githubScore(keyword, item));
+            books.add(book);
+        }
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("source", "github");
+        // GitHub 原始 total_count 噪音极大，这里返回过滤后的当页仓库数。
+        result.put("total", (long) books.size());
+        result.put("books", books);
+        return result;
+    }
+
+    /**
+     * GitHub 仓库搜索噪音较大（大量论文 / NLP 项目）。只保留名称、描述或主题
+     * 中明确包含完整关键词，且看起来像电子书 / 全集 / 文本资源的仓库。
+     */
+    private boolean githubBookMatches(String keyword, JsonNode item) {
+        String name = item.path("name").asText("").toLowerCase(Locale.ROOT);
+        String description = item.path("description").asText("").toLowerCase(Locale.ROOT);
+        String topics = item.path("topics").toString().toLowerCase(Locale.ROOT);
+        String fullName = item.path("full_name").asText("").toLowerCase(Locale.ROOT);
+        String haystack = name + "\n" + description + "\n" + topics + "\n" + fullName;
+        String kw = keyword.toLowerCase(Locale.ROOT);
+        if (!haystack.contains(kw)) {
+            return false;
+        }
+        if (haystack.contains("论文") || haystack.contains("paper")
+                || haystack.contains("nlp") || haystack.contains("知识图谱")
+                || haystack.contains("knowledge graph") || haystack.contains("analysis")
+                || haystack.contains("数据集") || haystack.contains("生成器")
+                || haystack.contains("generator") || haystack.contains("机器人")
+                || haystack.contains("robot") || haystack.contains("追番")
+                || haystack.contains("选修课") || haystack.contains("大作业")
+                || haystack.contains("课程") || haystack.contains("教材")
+                || haystack.contains("教程") || haystack.contains("面试")
+                || haystack.contains("interview") || haystack.contains("gpt")
+                || haystack.contains("llm") || haystack.contains("skill")
+                || haystack.contains("search") || haystack.contains("检索")
+                || haystack.contains("问答") || haystack.contains("dataset")
+                || haystack.contains("app") || haystack.contains("客户端")
+                || haystack.contains("android") || haystack.contains("ios")
+                || haystack.contains("到底") || haystack.contains("我是")) {
+            return false;
+        }
+        return haystack.contains("电子书") || haystack.contains("ebook") || haystack.contains("epub")
+                || haystack.contains("pdf") || haystack.contains("txt") || haystack.contains("全集")
+                || haystack.contains("文集") || haystack.contains("整理") || haystack.contains("公版")
+                || haystack.contains("脂评本") || haystack.contains("评点")
+                || haystack.contains("排版") || haystack.contains("纯文本") || haystack.contains("原文")
+                || githubRepoLooksLikeBook(fullName);
+    }
+
+    private String githubTitle(String fullName, JsonNode item) {
+        String description = item.path("description").asText("");
+        if (!description.isEmpty()) {
+            return description.replaceAll("\\s+", " ").trim();
+        }
+        return fullName;
+    }
+
+    private boolean githubRepoLooksLikeBook(String fullName) {
+        String lower = fullName.toLowerCase(Locale.ROOT);
+        return lower.contains("ebook") || lower.contains("epub") || lower.contains("book")
+                || lower.contains("txt") || lower.contains("literary") || lower.contains("gutenberg")
+                || lower.contains("luxun") || lower.contains("hongloumeng") || lower.contains("hlm")
+                || lower.contains("works") || lower.contains("collection");
+    }
+
+    private long githubScore(String keyword, JsonNode item) {
+        String haystack = (item.path("name").asText("") + " " + item.path("description").asText(""))
+                .toLowerCase(Locale.ROOT);
+        long score = haystack.contains(keyword.toLowerCase(Locale.ROOT)) ? 1 : 0;
+        long stars = item.path("stargazers_count").asLong();
+        return score + Math.min(stars / 100, 2);
     }
 
     private Map<String, Object> gutenbergFiles(String id) throws IOException {
@@ -282,6 +405,34 @@ public class OpenBookService {
         result.put("identifier", SHUGE_PREFIX + path);
         result.put("title", cleanTitle(data.path("name").asText(path)));
         result.put("author", null);
+        result.put("coverUrl", null);
+        result.put("downloads", downloads);
+        return result;
+    }
+
+    private Map<String, Object> githubFiles(String fullName) throws IOException {
+        if (fullName.isEmpty() || !fullName.matches("[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")) {
+            throw new IllegalArgumentException("资源标识不合法");
+        }
+        JsonNode repo = getJson(GITHUB_API + "/repos/" + fullName);
+        String branch = repo.path("default_branch").asText("main");
+        if (branch.isEmpty()) {
+            branch = "main";
+        }
+
+        List<Map<String, Object>> downloads = new ArrayList<>();
+        Map<String, Object> zip = new LinkedHashMap<>();
+        zip.put("name", fullName + "-" + branch + ".zip");
+        zip.put("format", "ZIP");
+        zip.put("type", "ZIP");
+        zip.put("size", (long) repo.path("size").asInt() * 1024);
+        zip.put("url", GITHUB + "/" + fullName + "/archive/refs/heads/" + URLEncoder.encode(branch, StandardCharsets.UTF_8.name()) + ".zip");
+        downloads.add(zip);
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("identifier", GITHUB_PREFIX + fullName);
+        result.put("title", repo.path("name").asText(fullName));
+        result.put("author", repo.path("owner").path("login").asText(null));
         result.put("coverUrl", null);
         result.put("downloads", downloads);
         return result;
@@ -447,6 +598,10 @@ public class OpenBookService {
         } catch (Exception e) {
             throw new IOException("上游数据解析失败", e);
         }
+    }
+
+    private JsonNode getJson(String url) throws IOException {
+        return objectMapper.readTree(getBody(url, "application/vnd.github+json"));
     }
 
     private JsonNode postJson(String url, String body) throws IOException {

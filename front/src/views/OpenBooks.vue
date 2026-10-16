@@ -31,7 +31,7 @@
 
       <div class="source-note">
         <span class="dot"></span>
-        聚合 Project Gutenberg（英文公版，EPUB / Kindle）与书格（中文古籍公版，PDF）等开放书库；本站仅索引，不代理、不存储文件。
+        聚合 Project Gutenberg（英文公版，EPUB / Kindle）、书格（中文古籍公版，PDF）与 GitHub（开放电子书 / 文本仓库）等开放资源；本站仅索引，不代理、不存储文件。
       </div>
 
       <div v-if="error" class="state error">{{ error }}</div>
@@ -139,6 +139,7 @@ const books = ref([])
 const total = ref(0)
 const gutenbergTotal = ref(0)
 const shugeTotal = ref(0)
+const githubTotal = ref(0)
 const page = ref(1)
 const limit = 20
 const loading = ref(false)
@@ -150,8 +151,8 @@ const fileDialog = reactive({ visible: false, title: '', author: '', files: [] }
 
 const totalPages = ref(1)
 const sourceCounts = computed(() => {
-  if (!gutenbergTotal.value && !shugeTotal.value) return ''
-  return `书格 ${shugeTotal.value} · Gutenberg ${gutenbergTotal.value}`
+  if (!gutenbergTotal.value && !shugeTotal.value && !githubTotal.value) return ''
+  return `书格 ${shugeTotal.value} · Gutenberg ${gutenbergTotal.value} · GitHub ${githubTotal.value}`
 })
 
 const search = async (targetPage = 1) => {
@@ -164,6 +165,7 @@ const search = async (targetPage = 1) => {
     total.value = data?.total || 0
     gutenbergTotal.value = data?.gutenbergTotal || 0
     shugeTotal.value = data?.shugeTotal || 0
+    githubTotal.value = data?.githubTotal || 0
     page.value = data?.page || targetPage
     totalPages.value = data?.totalPages || Math.max(1, Math.ceil(total.value / limit))
     searched.value = true
@@ -172,6 +174,7 @@ const search = async (targetPage = 1) => {
     total.value = 0
     gutenbergTotal.value = 0
     shugeTotal.value = 0
+    githubTotal.value = 0
     totalPages.value = 1
     error.value = e?.message || '搜索失败，请稍后重试'
   } finally {
