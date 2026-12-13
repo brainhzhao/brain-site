@@ -70,6 +70,11 @@ const routes = [
     meta: { immersive: true }
   },
   {
+    path: '/open-books',
+    name: 'OpenBooks',
+    component: () => import('../views/OpenBooks.vue')
+  },
+  {
     path: '/ppt-editor',
     name: 'PptEditor',
     component: () => import('../views/PptEditor.vue'),
@@ -85,6 +90,18 @@ const routes = [
     path: '/heritage/:siteId',
     name: 'HeritageSite',
     component: () => import('../views/HeritageMap.vue'),
+    meta: { immersive: true }
+  },
+  {
+    path: '/contra',
+    name: 'Contra',
+    component: () => import('../views/Contra.vue'),
+    meta: { immersive: true }
+  },
+  {
+    path: '/ai-security',
+    name: 'AiSecurityCenter',
+    component: () => import('../views/AiSecurityCenter.vue'),
     meta: { immersive: true }
   }
 ]

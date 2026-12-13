@@ -13,6 +13,10 @@ spring:
     date-format: yyyy-MM-dd HH:mm:ss
     time-zone: Asia/Shanghai
 
+# 全网电子书搜索（Open Library / Internet Archive）
+openbook:
+  user-agent: brain-site/1.0 (public domain book search)
+
 mybatis-plus:
   mapper-locations: classpath:/mapper/*.xml
   configuration:

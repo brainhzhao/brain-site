@@ -159,6 +159,8 @@
   box-shadow: 0 -8rpx 40rpx rgba(0,0,0,0.5);
   display: flex;
   flex-direction: column;
+  /* 收起时必须裁掉搜索框与列表；不设 hidden 时内容会溢出 max-height */
+  overflow: hidden;
   transition: max-height 0.35s cubic-bezier(0.23, 1, 0.32, 1);
 }
 .drawer:not(.open) {
@@ -191,9 +193,54 @@
   color: var(--text-dim, rgba(160, 160, 192, 0.6));
   flex-shrink: 0;
 }
+.drawer-search {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  flex-shrink: 0;
+  margin: 0 24rpx 16rpx;
+  padding: 14rpx 20rpx;
+  border-radius: 18rpx;
+  background: var(--item-bg, rgba(255, 255, 255, 0.045));
+  border: 1px solid var(--divider, rgba(255, 255, 255, 0.08));
+}
+.search-icon {
+  font-size: 28rpx;
+  color: var(--text-dim, rgba(160, 160, 192, 0.65));
+  line-height: 1;
+}
+.search-input {
+  flex: 1;
+  min-width: 0;
+  height: 40rpx;
+  font-size: 25rpx;
+  color: var(--text, rgba(232, 232, 240, 0.95));
+}
+.search-placeholder {
+  color: var(--text-dim, rgba(160, 160, 192, 0.5));
+  font-size: 24rpx;
+}
+.search-clear {
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 20rpx;
+  background: var(--modal-close-bg, rgba(255, 255, 255, 0.1));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-dim, rgba(160, 160, 192, 0.8));
+  font-size: 20rpx;
+  flex-shrink: 0;
+}
+.search-clear-hover,
+.empty-action-hover {
+  opacity: 0.75;
+}
+
 .drawer-list {
   flex: 1;
-  max-height: 50vh;
+  min-height: 0;
+  max-height: 46vh;
   padding: 0 24rpx 24rpx;
 }
 .pt-item {
@@ -249,6 +296,15 @@
   text-align: center;
   color: var(--text-dim, rgba(160, 160, 192, 0.4));
   font-size: 26rpx;
+}
+.empty-action {
+  margin-top: 18rpx;
+  padding: 10rpx 28rpx;
+  border-radius: 26rpx;
+  background: var(--item-bg, rgba(255, 255, 255, 0.05));
+  border: 1px solid var(--divider, rgba(255, 255, 255, 0.1));
+  color: var(--gold, #d4af7a);
+  font-size: 23rpx;
 }
 
 /* 加载 */

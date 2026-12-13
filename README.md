@@ -10,6 +10,7 @@
 - **书架可视化**：人物关系图（Three.js 力导向）+ 时间线，已收录三体、平凡的世界、白鹿原、盗墓笔记（约 106 人物 / 168 关系 / 32 分组 / 21 纪元 / 119 事件）
 - **3D 特效页**：太阳系、地月、玫瑰花，均为全屏沉浸模式（自动隐藏导航栏与页脚）
 - **PPT 编辑器**：集成 [PPTist](https://github.com/pipipi-pikachu/PPTist)，支持导入 / 编辑 / 导出 pptx
+- **红白机游戏**：`/contra` —— 自研 NES《魂斗罗》复刻，8 关（4 横向卷轴 + 4 伪 3D 基地）、Canvas 2D 像素渲染、CRT 滤镜、芯片音乐、键盘 / 手柄 / 触屏手柄（详见 `docs/CONTRA.md`）
 - **数据驱动**：书籍、人物、关系、时间线全部存库，新增一本书**无需改前端代码**
 
 ## 技术栈
@@ -32,6 +33,7 @@ brain-site/
 │   ├── API.md           # REST 接口契约
 │   ├── DATABASE.md      # 数据模型（9 张表）
 │   ├── CONVENTIONS.md   # 编码规约与反模式
+│   └── CONTRA.md        # /contra 魂斗罗复刻（模块、关卡、调试）
 │   └── DEPLOYMENT.md    # 部署 & 运维 runbook
 ├── backend/             # Spring Boot 后端（context-path = /api）
 │   └── src/main/java/com/brain/blog

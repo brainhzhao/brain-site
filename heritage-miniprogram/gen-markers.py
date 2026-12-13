@@ -60,10 +60,13 @@ def make_frame(color_hex, halo_r):
     d.ellipse([C - CORE_R, C - CORE_R, C + CORE_R, C + CORE_R],
               fill=(r, g, b, 255))
 
-    # 4) 左上高光，增加立体感
+    # 4) 左上高光：必须用"不透明的提亮色"，不能用半透明白。
+    #    PIL 的 ImageDraw 在 RGBA 上画半透明色是"替换像素"而非 alpha 混合，
+    #    用 (255,255,255,70) 会把实心核挖出一个低 alpha 的缺口（月牙形透底）。
+    hl = tuple(min(255, int(c * 0.72 + 255 * 0.28)) for c in (r, g, b))
     d.ellipse([C - CORE_R + 4, C - CORE_R + 3,
                C - 2, C + CORE_R // 2],
-              fill=(255, 255, 255, 70))
+              fill=(*hl, 255))
     return img
 
 

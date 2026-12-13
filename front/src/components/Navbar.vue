@@ -74,6 +74,10 @@
               <span class="threebody-icon">📖</span>
               <span>书籍人物关系</span>
             </router-link>
+            <router-link to="/open-books" class="nav-link openbook-link" @click="menuOpen = false">
+              <span class="openbook-icon">🔎</span>
+              <span>全网电子书</span>
+            </router-link>
             <router-link to="/ppt-editor" class="nav-link ppt-link" @click="menuOpen = false">
               <span class="ppt-icon">📊</span>
               <span>PPT制作</span>
@@ -84,6 +88,11 @@
         <router-link to="/heritage" class="nav-link heritage-link" @click="menuOpen = false">
           <span class="heritage-icon">🗺️</span>
           <span>探古</span>
+        </router-link>
+
+        <router-link to="/contra" class="nav-link contra-link" @click="menuOpen = false">
+          <span class="contra-icon">🎮</span>
+          <span>魂斗罗</span>
         </router-link>
       </div>
 
@@ -396,6 +405,36 @@ onUnmounted(() => {
 @keyframes heritageSway {
   0%, 100% { transform: translateY(0) rotate(-5deg); }
   50% { transform: translateY(-3px) rotate(5deg); }
+}
+
+/* 魂斗罗菜单特效 */
+.contra-link {
+  position: relative;
+  overflow: hidden;
+}
+
+.contra-link .contra-icon {
+  font-size: 18px;
+  animation: contraBob 2.4s ease-in-out infinite;
+}
+
+.contra-link:hover {
+  background: rgba(232, 56, 32, 0.1) !important;
+  color: #ff6b6b !important;
+}
+
+.contra-link.router-link-active {
+  background: rgba(232, 56, 32, 0.15) !important;
+  color: #ff6b6b !important;
+}
+
+.contra-link.router-link-active::after {
+  background: linear-gradient(90deg, #ff8a5b, #e83820) !important;
+}
+
+@keyframes contraBob {
+  0%, 100% { transform: translateY(0) rotate(-6deg); }
+  50% { transform: translateY(-3px) rotate(6deg); }
 }
 
 /* 二级下拉菜单 */
