@@ -252,8 +252,9 @@ export const STAGES = [
   {
     id: 1, name: 'JUNGLE', cnName: '丛林', mode: STAGE_MODE.SIDE,
     theme: 'jungle',
-    sky: { top: '#0000a8', mid: '#3cbcfc', bot: '#78d878', stars: false },
+    sky: { top: '#0000a8', mid: '#3cbcfc', bot: '#78d878', stars: false, clouds: true },
     bg: 'jungle',
+    weather: 'firefly',
     segments: S1_SEG, platforms: S1_PLATFORMS,
     bossAtEnd: 'gate',
     waves: [
@@ -295,8 +296,9 @@ export const STAGES = [
   {
     id: 3, name: 'WATERFALL', cnName: '瀑布', mode: STAGE_MODE.SIDE,
     theme: 'waterfall',
-    sky: { top: '#0000a8', mid: '#3cbcfc', bot: '#a8e0fc', stars: false },
+    sky: { top: '#0000a8', mid: '#3cbcfc', bot: '#a8e0fc', stars: false, clouds: true },
     bg: 'waterfall',
+    weather: 'mist',
     segments: S3_SEG, platforms: S3_PLATFORMS,
     bossAtEnd: 'wall',
     waves: [
@@ -337,8 +339,9 @@ export const STAGES = [
   {
     id: 5, name: 'SNOW FIELD', cnName: '雪原', mode: STAGE_MODE.SIDE,
     theme: 'snow',
-    sky: { top: '#000040', mid: '#0058a8', bot: '#a8d8f8', stars: true },
+    sky: { top: '#000040', mid: '#0058a8', bot: '#a8d8f8', stars: true, moon: true, clouds: true },
     bg: 'snow',
+    weather: 'snow',
     segments: S5_SEG, platforms: S5_PLATFORMS,
     bossAtEnd: 'wall',
     waves: [
@@ -392,8 +395,9 @@ export const STAGES = [
   {
     id: 8, name: "ALIEN'S LAIR", cnName: '异形巢穴', mode: STAGE_MODE.SIDE,
     theme: 'alien',
-    sky: { top: '#200030', mid: '#681890', bot: '#a83060', stars: true },
+    sky: { top: '#200030', mid: '#681890', bot: '#a83060', stars: true, clouds: false },
     bg: 'alien',
+    weather: 'spore',
     segments: S8_SEG, platforms: S8_PLATFORMS,
     bossAtEnd: 'emperor',
     waves: [

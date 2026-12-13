@@ -36,6 +36,7 @@ Page({
     catLabelMap: {},       // {code: label}
     markers: [],
     filteredPoints: [],
+    keyword: '',           // 点位搜索关键字（名称/区域/类别）
     centerLng: 108.434937,
     centerLat: 34.608055,
     scale: 15,
@@ -110,7 +111,12 @@ Page({
 
   // 加载某遗址详情 + 坐标点
   async loadSite(siteId) {
-    this.setData({ loading: true })
+    // 切换遗址时清空旧搜索，避免上一个遗址的关键词把新数据过滤成空列表
+    if (this.searchTimer) {
+      clearTimeout(this.searchTimer)
+      this.searchTimer = null
+    }
+    this.setData({ loading: true, keyword: '' })
     try {
       const [site, pts] = await Promise.all([
         api.getSite(siteId),
@@ -122,12 +128,17 @@ Page({
         latNum: parseFloat(p.lat),
         lngNum: parseFloat(p.lng)
       }))
-      // 可用类别
+      // 可用类别（带点位总数，方便用户判断每类规模）
+      const categoryCounts = {}
+      points.forEach(p => {
+        categoryCounts[p.category] = (categoryCounts[p.category] || 0) + 1
+      })
       const usedCodes = [...new Set(points.map(p => p.category))]
       const categories = usedCodes.map(c => ({
         code: c,
         label: (ALL_CATEGORIES[c] || {}).label || c,
-        color: (ALL_CATEGORIES[c] || {}).color || '#888'
+        color: (ALL_CATEGORIES[c] || {}).color || '#888',
+        count: categoryCounts[c] || 0
       }))
       const activeCats = {}
       const catColorMap = {}
@@ -160,8 +171,15 @@ Page({
   // 根据类别筛选刷新 markers 与列表
   // 静态圆点图标 + customCallout 引线标签；markers 仅在筛选/标签阈值变化时重建
   refreshMarkers() {
-    const { points, activeCats, showLabel } = this.data
-    const filtered = points.filter(p => activeCats[p.category])
+    const { points, activeCats, showLabel, keyword } = this.data
+    const kw = (keyword || '').trim().toLowerCase()
+    const matchesKeyword = p => {
+      if (!kw) return true
+      const categoryLabel = (ALL_CATEGORIES[p.category] || {}).label || p.category
+      return [p.name, p.area, categoryLabel]
+        .some(text => String(text || '').toLowerCase().includes(kw))
+    }
+    const filtered = points.filter(p => activeCats[p.category] && matchesKeyword(p))
     const display = showLabel ? 'ALWAYS' : 'BYCLICK'
     const markers = filtered.map(p => ({
       id: p.id,
@@ -177,13 +195,42 @@ Page({
       customCallout: {
         display,
         anchorX: 0,
-        // 锚点原点为 marker 经纬度。圆点渲染直径约 21px(半径 10.5)，
-        // 上移 12px 使引线末端正好落在圆点顶部，避免标签压住圆点。
-        // anchorY 向下为正，故取负值上移。
-        anchorY: -12,
+        // 回退到 0：此前设 -12 试图让引线末端落在圆点顶部，
+        // 但微信对 customCallout 偏移的基准与文档描述不符，真机上标签与圆点
+        // 明显分离。0 为默认锚定（旧版对齐正常时的值），不再偏移。
+        anchorY: 0,
       },
     }))
     this.setData({ filteredPoints: filtered, markers })
+  },
+
+  // 搜索输入：本地即时过滤，200ms 防抖，避免每个字符都重建 markers
+  onSearchInput(e) {
+    const keyword = e.detail.value || ''
+    this.setData({ keyword })
+    if (this.searchTimer) clearTimeout(this.searchTimer)
+    this.searchTimer = setTimeout(() => {
+      this.searchTimer = null
+      this.refreshMarkers()
+    }, 200)
+  },
+
+  // 键盘确认时立即过滤，不等防抖结束
+  onSearchConfirm() {
+    if (this.searchTimer) {
+      clearTimeout(this.searchTimer)
+      this.searchTimer = null
+    }
+    this.refreshMarkers()
+  },
+
+  clearSearch() {
+    if (this.searchTimer) {
+      clearTimeout(this.searchTimer)
+      this.searchTimer = null
+    }
+    this.setData({ keyword: '' })
+    this.refreshMarkers()
   },
 
   // 视野变化：按缩放级别自动显示/隐藏名称标签
@@ -310,6 +357,14 @@ Page({
   // 抽屉开关
   toggleDrawer() {
     this.setData({ drawerOpen: !this.data.drawerOpen })
+  },
+
+  // 页面卸载时清理搜索防抖定时器
+  onUnload() {
+    if (this.searchTimer) {
+      clearTimeout(this.searchTimer)
+      this.searchTimer = null
+    }
   },
 
   // 返回上一页

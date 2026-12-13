@@ -30,8 +30,10 @@ export function renderSide(g, R) {
   // 远景瀑布（第 3 关）
   if (st.stage.bg === 'waterfall') drawWaterfall(R, g)
 
-  // 地形
+  // 地形 + 深坑阴影 + 地表点缀（草丛 / 雪堆 / 异形卵）
   drawTerrain(g, R, st)
+  drawPitShade(g, R, st)
+  drawSurfaceDeco(g, R, st)
 
   // 道具
   for (const p of st.pickupList) {
@@ -64,6 +66,9 @@ export function renderSide(g, R) {
 
   // 水面前景（半透明覆盖）
   drawWaterOverlay(g, R, st)
+
+  // 天气 / 氛围粒子（最上层）
+  R.drawWeather(st.stage, g.camX, g.t)
 
   // 关卡信息（开头 3 秒）
   if (g.stageIntroT > 0) drawStageIntro(g, R)
@@ -102,6 +107,68 @@ function drawTerrain(g, R, st) {
   }
 }
 
+/**
+ * 深坑阴影：坑（整列无地形）从相邻地表高度向下压暗，
+ * 避免「透过坑看到远景」，同时给断壁描一圈暗边。
+ */
+function drawPitShade(g, R, st) {
+  const c0 = Math.max(0, Math.floor(g.camX / TILE) - 1)
+  const c1 = Math.min(st.cols - 1, c0 + Math.ceil(VIEW_W / TILE) + 2)
+  const topRowOf = (c) => {
+    if (c < 0 || c >= st.cols) return -1
+    for (let r = 0; r < GRID_H; r++) {
+      const t = st.grid[r * st.cols + c]
+      if (t !== TT.EMPTY && t !== TT.WATER && t !== TT.BRIDGE) return r
+    }
+    return -1
+  }
+  for (let c = c0; c <= c1; c++) {
+    if (topRowOf(c) !== -1) continue            // 有地形，跳过
+    const l = topRowOf(c - 1), rr = topRowOf(c + 1)
+    if (l === -1 && rr === -1) continue         // 连续大空洞（关外）不处理
+    const r0 = Math.min(l === -1 ? GRID_H : l, rr === -1 ? GRID_H : rr)
+    if (r0 >= GRID_H) continue
+    const sx = c * TILE - g.camX
+    const y0 = HUD_H + r0 * TILE
+    R.rect(sx, y0, TILE, VIEW_H - y0, 'rgba(0,0,0,0.78)')
+    R.rect(sx, y0, 1, VIEW_H - y0, 'rgba(0,0,0,0.92)')          // 左断壁
+    R.rect(sx + TILE - 1, y0, 1, VIEW_H - y0, 'rgba(0,0,0,0.92)')  // 右断壁
+    R.rect(sx, y0, TILE, 1, 'rgba(0,0,0,0.92)')                 // 坑口
+  }
+}
+
+/** 按主题铺设地表点缀（确定性伪随机，保证每帧稳定） */
+function drawSurfaceDeco(g, R, st) {
+  const D = R.sprites.deco
+  if (!D) return
+  const bg = st.stage.bg
+  const c0 = Math.max(0, Math.floor(g.camX / TILE) - 1)
+  const c1 = Math.min(st.cols - 1, c0 + Math.ceil(VIEW_W / TILE) + 2)
+  for (let c = c0; c <= c1; c++) {
+    let r = -1
+    for (let k = 0; k < GRID_H; k++) {
+      const t = st.grid[k * st.cols + c]
+      if (t !== TT.EMPTY && t !== TT.WATER && t !== TT.BRIDGE) { r = k; break }
+    }
+    if (r < 0) continue
+    const sx = c * TILE - g.camX
+    const sy = HUD_H + r * TILE
+    const n = Math.imul(c, 2654435761) >>> 0
+    const h = n % 100
+    if (bg === 'snow') {
+      if (h < 30) R.drawSprite(D.snow[n % 3], sx - 2, sy - 9)
+      else if (h < 35) R.drawSprite(D.rock[n % 3], sx - 2, sy - 11)
+    } else if (bg === 'alien') {
+      if (h < 24) R.drawSprite(D.pod[n % 3], sx + 1, sy - 15)
+      else if (h < 30) R.drawSprite(D.spike[n % 3], sx + 4, sy - 15)
+    } else {
+      if (h < 34) R.drawSprite(D.grass[n % 3], sx + (n % 5), sy - 7)
+      else if (h < 40) R.drawSprite(D.bush[n % 3], sx - 2, sy - 13)
+      else if (h < 44) R.drawSprite(D.rock[n % 3], sx - 2, sy - 11)
+    }
+  }
+}
+
 function drawWaterOverlay(g, R, st) {
   // 玩家在水里时的水面覆盖效果
   for (const p of g.players) {
@@ -122,20 +189,47 @@ function drawWaterOverlay(g, R, st) {
   }
 }
 
+/** 多层瀑布水幕（远景静态 → 近景流动，带底部泡沫） */
 function drawWaterfall(R, g) {
   const L = R.lctx
-  // 背景瀑布条纹（视差 0.4）
-  const off = -(g.camX * 0.4) % 64
-  for (let i = -1; i < 6; i++) {
-    const x = off + i * 64
-    L.fillStyle = '#5898d8'
-    L.fillRect(x, HUD_H, 22, VIEW_H - HUD_H)
-    L.fillStyle = '#a8e0fc'
-    for (let j = 0; j < 12; j++) {
-      const y = HUD_H + ((g.t * 3 + j * 22 + i * 13) % (VIEW_H - HUD_H))
-      L.fillRect(x + 4, y, 4, 12)
-      L.fillRect(x + 13, y + 8, 3, 9)
+  const layers = [
+    { p: 0.34, w: 30, gap: 88, a: 0.40, top: HUD_H + 4, c1: '#8cc8e8', c2: '#d8f0fc', sp: 3.5 },
+    { p: 0.52, w: 20, gap: 106, a: 0.60, top: HUD_H + 2, c1: '#6aa8d8', c2: '#b8e4fc', sp: 5.5 },
+    { p: 0.72, w: 13, gap: 140, a: 0.82, top: HUD_H, c1: '#4a88c8', c2: '#e8f8ff', sp: 7.5 },
+  ]
+  for (const ly of layers) {
+    const period = ly.w + ly.gap
+    const off = -((g.camX * ly.p) % period)
+    const n = Math.ceil(VIEW_W / period) + 2
+    L.save()
+    L.globalAlpha = ly.a
+    for (let i = -1; i < n; i++) {
+      const x = off + i * period
+      const subW = Math.max(2, Math.floor(ly.w / 4))
+      // 主水幕
+      L.fillStyle = ly.c1
+      L.fillRect(x, ly.top, ly.w, VIEW_H - ly.top)
+      // 流动水线
+      L.fillStyle = ly.c2
+      for (let k = 0; k < 4; k++) {
+        const lx = x + 2 + k * subW
+        const ph = ((g.t * ly.sp + k * 23 + i * 11) % 44) - 44
+        for (let y = ly.top + ph; y < VIEW_H; y += 44) {
+          if (y < ly.top) continue
+          L.fillRect(lx, y, 2, 18)
+        }
+      }
+      // 底部水花
+      for (let k = 0; k < 5; k++) {
+        const fx = x + k * (ly.w / 5)
+        const fy = VIEW_H - 26 + ((g.t * ly.sp + k * 13) % 12) * 0.6
+        L.fillRect(fx, fy, 4, 3)
+      }
+      // 顶部崖壁（避免水幕从天上掉下来）
+      L.fillStyle = '#2c5850'
+      L.fillRect(x - 4, HUD_H, ly.w + 8, 5)
     }
+    L.restore()
   }
 }
 
@@ -206,14 +300,19 @@ function drawBarrier(g, R, p, sx, sy) {
   L.restore()
 }
 
+/**
+ * 姿态 + 瞄准 → 精灵 key
+ * aim: -2 正上 / -1 斜上 / 0 平射 / 1 斜下 / 2 正下
+ */
 function poseKey(pose, aim) {
   if (pose === 'prone') return 'prone'
   if (pose === 'swim') return 'swim'
   if (pose === 'die') return 'die'
-  if (pose === 'jump' || pose === 'fall') return aim < 0 ? 'jumpUp' : 'jump'
-  if (aim < 0) return pose.startsWith('run') ? 'runUp' : 'standUp'
-  if (pose === 'stand') return 'stand'
-  return pose
+  const isRun = pose.startsWith('run')
+  const base = isRun ? 'run' : pose          // stand | jump | fall
+  const suf = aim === -2 ? 'Up' : aim === -1 ? 'UpDiag' : aim === 1 ? 'DownDiag' : aim === 2 ? 'Down' : ''
+  if (!suf) return isRun ? pose : base       // 跑动平射保留 4 帧动画
+  return base + suf
 }
 
 /* ============================================================
@@ -225,15 +324,17 @@ function drawEnemy(g, R, e) {
   const sy = Math.round(e.y)
   if (sx < -40 || sx > VIEW_W + 40) return
 
+  const set = S.enemySets?.[e.type] || S.enemy || S.enemySets?.soldier
+  if (!set) return
+
   if (e.dead) {
     // 死亡：翻滚下坠
     const t = e.deadTimer || 0
-    R.drawSprite(S.enemy.die, sx, sy + Math.min(20, t * 1.5), t % 10 < 5)
+    R.drawSprite(set.die, sx, sy + Math.min(20, t * 1.5), t % 10 < 5)
     return
   }
 
   const key = poseKey(e.pose, e.aim)
-  const set = e.type === ENEMY.SCOUT ? S.scout : S.enemy
   let sp = set[key] || set.stand
 
   // 中弹闪白

@@ -57,7 +57,7 @@
           style="--c: {{item.color}}"
           bindtap="toggleCat" data-code="{{item.code}}">
       <text class="cat-dot" style="background: {{item.color}}"></text>
-      <text class="cat-label">{{item.label}}</text>
+      <text class="cat-label">{{item.label}} · {{item.count}}</text>
     </view>
   </scroll-view>
 
@@ -65,9 +65,27 @@
   <view class="drawer {{drawerOpen ? 'open' : ''}}">
     <view class="drawer-handle" bindtap="toggleDrawer">
       <text class="drawer-title">坐标点 ({{filteredPoints.length}})</text>
-      <text class="drawer-tip">点图上圆点即导航 · 长按此项选地图</text>
+      <text class="drawer-tip">点圆点看详情 · 长按列表选导航</text>
       <text class="drawer-arrow">{{drawerOpen ? '收起 ▼' : '展开 ▲'}}</text>
     </view>
+
+    <!-- 点位搜索：按名称 / 区域 / 类别本地过滤 -->
+    <view class="drawer-search">
+      <text class="search-icon">🔍</text>
+      <input
+        class="search-input"
+        value="{{keyword}}"
+        placeholder="搜索点位 / 区域 / 类别"
+        placeholder-class="search-placeholder"
+        confirm-type="search"
+        bindinput="onSearchInput"
+        bindconfirm="onSearchConfirm"
+      />
+      <view class="search-clear" wx:if="{{keyword}}" bindtap="clearSearch" hover-class="search-clear-hover">
+        <text>✕</text>
+      </view>
+    </view>
+
     <scroll-view class="drawer-list" scroll-y wx:if="{{drawerOpen}}">
       <view class="pt-item {{activePointId === item.id ? 'active' : ''}}"
             wx:for="{{filteredPoints}}" wx:key="id"
@@ -82,6 +100,9 @@
       </view>
       <view class="pt-empty" wx:if="{{!filteredPoints.length}}">
         <text>无匹配点位</text>
+        <view class="empty-action" wx:if="{{keyword}}" bindtap="clearSearch" hover-class="empty-action-hover">
+          <text>清空搜索</text>
+        </view>
       </view>
     </scroll-view>
   </view>

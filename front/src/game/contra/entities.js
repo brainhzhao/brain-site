@@ -433,6 +433,15 @@ export function playerShoot(p, g) {
   const sy = p.y + (p.prone ? 6 : 10)
   const audio = g.audio
 
+  // 瞄准方向（8 向）：-2 正上 / -1 斜上 / 0 平射 / 1 斜下 / 2 正下
+  let dx = p.facing, dy = 0
+  const aimDir = p.aim || 0
+  if (aimDir === -2) { dx = 0; dy = -1 }
+  else if (aimDir === -1) { dx = 0.72 * p.facing; dy = -0.72 }
+  else if (aimDir === 1) { dx = 0.72 * p.facing; dy = 0.72 }
+  else if (aimDir === 2) { dx = 0; dy = 1 }
+  const baseAng = Math.atan2(dy, dx)
+
   // 基地关（伪 3D）：子弹朝屏幕深处飞 —— 向上的分量为主，横向几乎不变
   // （原版里靠左右移动来对准目标，所以横向速度要压掉）
   const base = g.mode === STAGE_MODE.BASE
@@ -471,16 +480,16 @@ export function playerShoot(p, g) {
     case WEAPON.MACHINE:
     case WEAPON.RAPID: {
       const sp = BULLET_SPEED
-      mk(p.facing * sp, 0)
+      mk(dx * sp, dy * sp)
       audio?.sfx('shoot')
       break
     }
     case WEAPON.SPREAD: {
-      // 五向扇形（NES 版为 5 发）
+      // 五向扇形（沿当前瞄准方向展开）
       const angs = [-0.42, -0.2, 0, 0.2, 0.42]
       for (const a of angs) {
-        const vx = Math.cos(a) * SPREAD_SPEED * p.facing
-        const vy = Math.sin(a) * SPREAD_SPEED
+        const vx = Math.cos(baseAng + a) * SPREAD_SPEED
+        const vy = Math.sin(baseAng + a) * SPREAD_SPEED
         mk(vx, vy)
       }
       audio?.sfx('spread')
@@ -488,7 +497,7 @@ export function playerShoot(p, g) {
     }
     case WEAPON.FIRE: {
       // 火球：抛物线 + 旋转，落地后滚一段
-      const b = mk(p.facing * FIRE_SPEED * 1.2, -1.6, {
+      const b = mk(dx * FIRE_SPEED * 1.2, dy * FIRE_SPEED * 1.2 - 1.6, {
         gravity: 0.16, w: 8, h: 8, damage: 2, spin: 0,
       })
       b.bounces = 0
@@ -496,17 +505,17 @@ export function playerShoot(p, g) {
       break
     }
     case WEAPON.LASER: {
-      mk(p.facing * LASER_SPEED, 0, { w: 12, h: 5, damage: 3, pierce: true })
+      mk(dx * LASER_SPEED, dy * LASER_SPEED, { w: 12, h: 5, damage: 3, pierce: true })
       audio?.sfx('laser')
       break
     }
     case WEAPON.BARRIER: {
-      mk(p.facing * BULLET_SPEED, 0)
+      mk(dx * BULLET_SPEED, dy * BULLET_SPEED)
       audio?.sfx('shoot')
       break
     }
     default:
-      mk(p.facing * BULLET_SPEED, 0)
+      mk(dx * BULLET_SPEED, dy * BULLET_SPEED)
   }
   return true
 }

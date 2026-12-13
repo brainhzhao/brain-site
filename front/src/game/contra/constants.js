@@ -2,8 +2,9 @@
  * 魂斗罗（NES 版）核心常量
  * 所有数值以「内部逻辑分辨率」为基准：256 x 240
  */
-export const VIEW_W = 256
-export const VIEW_H = 224
+/** 内部逻辑分辨率：512×448（2 倍于 NES 的 256×224，画质更细腻） */
+export const VIEW_W = 512
+export const VIEW_H = 448
 /** 状态栏高度（顶部 HUD 区域，与 NES 版一致） */
 export const HUD_H = 24
 

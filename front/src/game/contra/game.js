@@ -537,9 +537,10 @@ export class ContraGame {
       p.vy = Math.min(p.vy + (p.onGround ? 0 : GRAVITY), MAX_FALL)
     }
 
-    // ---- 瞄准 ----
-    if (inp.isDown('up')) p.aim = -1
-    else if (inp.isDown('down')) p.aim = p.prone ? 0 : 1
+    // ---- 瞄准（8 向）：-2 正上 / -1 斜上 / 0 平射 / 1 斜下 / 2 正下 ----
+    const moving = Math.abs(p.vx) > 0.15 || left || right
+    if (inp.isDown('up')) p.aim = moving ? -1 : -2
+    else if (inp.isDown('down')) p.aim = p.prone ? 0 : (moving ? 1 : 2)
     else p.aim = 0
 
     // ---- 移动 / 碰撞 ----
@@ -674,6 +675,12 @@ export class ContraGame {
 
     const p = this.nearestPlayer(e.cx, e.cy)
     if (!p) return
+
+    // 瞄准姿态：按玩家相对位置决定敌人举枪方向（渲染用）
+    const dxP = p.cx - e.cx, dyP = p.cy - e.cy
+    if (dyP < -14) e.aim = Math.abs(dxP) < 26 ? -2 : -1
+    else if (dyP > 14) e.aim = Math.abs(dxP) < 26 ? 2 : 1
+    else e.aim = 0
 
     // 屏幕外较远的敌人缓慢活动
     const onScreen = e.x > this.camX - 30 && e.x < this.camX + VIEW_W + 30

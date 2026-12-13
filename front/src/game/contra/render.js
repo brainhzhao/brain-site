@@ -60,6 +60,8 @@ export class Renderer {
 
   begin() {
     this.lctx.imageSmoothingEnabled = false
+    // 逻辑坐标系 ×2 映射到内部画布：所有既有绘制代码无需改动坐标
+    this.lctx.setTransform(2, 0, 0, 2, 0, 0)
     if (this.shakeT > 0) {
       this.shakeT--
       this._sx = (Math.random() - 0.5) * this.shakeMag * 2
@@ -91,13 +93,13 @@ export class Renderer {
       const cv = document.createElement('canvas')
       cv.width = w; cv.height = h
       const c = cv.getContext('2d')
-      c.fillStyle = 'rgba(0,0,0,0.16)'
+      c.fillStyle = 'rgba(0,0,0,0.11)'          // 扫描线（更轻，画面更亮）
       const step = Math.max(2, Math.round(this.scale))
       for (let y = 0; y < h; y += step) c.fillRect(0, y, w, Math.max(1, Math.floor(step / 3)))
       // 暗角
-      const grd = c.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.32, w / 2, h / 2, Math.max(w, h) * 0.72)
+      const grd = c.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.42, w / 2, h / 2, Math.max(w, h) * 0.78)
       grd.addColorStop(0, 'rgba(0,0,0,0)')
-      grd.addColorStop(1, 'rgba(0,0,0,0.42)')
+      grd.addColorStop(1, 'rgba(0,0,0,0.30)')
       c.fillStyle = grd
       c.fillRect(0, 0, w, h)
       this._scanCv = cv
@@ -118,7 +120,8 @@ export class Renderer {
     const px = Math.round(x), py = Math.round(y)
     if (flipX) {
       L.save()
-      L.translate(px + sprite.width, py)
+      // 精灵画布是逻辑尺寸的 2 倍（见 PixBuf.toCanvas），翻转时右缘对齐逻辑坐标
+      L.translate(px + sprite.width / 2, py)
       L.scale(-1, 1)
       L.drawImage(sprite, 0, 0)
       L.restore()
@@ -184,55 +187,201 @@ export class Renderer {
     L.fillRect(0, HUD_H, VIEW_W, VIEW_H - HUD_H)
     if (theme.sky.stars) {
       // 星星（缓慢闪烁）
-      for (let i = 0; i < 26; i++) {
+      for (let i = 0; i < 34; i++) {
         const x = (i * 97) % VIEW_W
-        const y = HUD_H + ((i * 53) % 70)
+        const y = HUD_H + ((i * 53) % 74)
         const on = ((t / 30 + i) | 0) % 2 === 0
         L.fillStyle = on ? '#fcfcfc' : '#a8a8c0'
         L.fillRect(x, y, 1, 1)
+        if (i % 9 === 0) {
+          L.fillStyle = 'rgba(252,252,252,0.35)'
+          L.fillRect(x - 1, y, 3, 1)
+          L.fillRect(x, y - 1, 1, 3)
+        }
       }
+    }
+    if (theme.sky.moon) {
+      // 月亮（带环形山）
+      const mx = 196, my = HUD_H + 26
+      L.fillStyle = 'rgba(252,252,252,0.14)'
+      L.fillRect(mx - 12, my - 12, 24, 24)
+      L.fillStyle = '#f8f8d8'
+      L.fillRect(mx - 7, my - 7, 14, 14)
+      L.fillStyle = '#d8d8b0'
+      L.fillRect(mx - 3, my - 4, 4, 4)
+      L.fillRect(mx + 2, my + 1, 3, 3)
+      L.fillRect(mx - 5, my + 3, 2, 2)
     }
   }
 
-  /** 远景视差山脉 / 树 */
+  /**
+   * 三层视差背景：云(0.08) → 远山(0.14) → 中景(0.32) → 近景(0.55)
+   * 每层按主题取不同素材，营造纵深。
+   */
   drawParallax(theme, camX, t) {
     const L = this.lctx
     const S = this.sprites
     if (!S) return
-    if (theme.bg === 'jungle' || theme.bg === 'waterfall') {
-      const px = -(camX * 0.28) % 512
-      for (let i = -1; i < 4; i++) {
-        const x = px + i * 180
-        this.drawSprite(S.palm, x, VIEW_H - 96)
-        this.drawSprite(S.palm2, x + 92, VIEW_H - 104)
-      }
-      // 远山
-      const mx = -(camX * 0.14) % 320
-      for (let i = -1; i < 4; i++) {
-        const x = mx + i * 130
-        L.fillStyle = '#285028'
-        L.beginPath()
-        L.moveTo(x, VIEW_H - 40)
-        L.lineTo(x + 60, VIEW_H - 110)
-        L.lineTo(x + 130, VIEW_H - 40)
-        L.closePath()
-        L.fill()
-      }
-    } else if (theme.bg === 'snow') {
-      const px = -(camX * 0.28) % 400
-      for (let i = -1; i < 4; i++) {
-        this.drawSprite(S.pine, px + i * 120, VIEW_H - 88)
-        this.drawSprite(S.pine, px + i * 120 + 56, VIEW_H - 96)
-      }
-    } else if (theme.bg === 'alien') {
-      // 异形背景：触手状柱体
-      const px = -(camX * 0.2) % 200
+    const bg = theme.bg
+
+    /* ---------- 云（最远） ---------- */
+    if (theme.sky.clouds !== false) {
+      const cxp = -(camX * 0.08) % 340
       for (let i = -1; i < 3; i++) {
-        const x = px + i * 100
-        L.fillStyle = '#601050'
-        L.fillRect(x, VIEW_H - 120, 24, 120)
-        L.fillStyle = '#902080'
-        L.fillRect(x + 4, VIEW_H - 120, 16, 96)
+        const x = cxp + i * 128 + 18
+        const y = HUD_H + 12 + ((i * 37) % 34)
+        this._cloud(x, y, 1 + (i % 2))
+      }
+    }
+
+    /* ---------- 远山（0.14） ---------- */
+    const farColors = {
+      jungle: ['#1c4020', '#285028'],
+      waterfall: ['#1c4038', '#2c5850'],
+      snow: ['#28345c', '#3c4c78'],
+      alien: ['#3c1040', '#501860'],
+      base: ['#101024', '#1c1c38'],
+    }[bg] || ['#204028', '#2c5038']
+    const mx = -(camX * 0.14) % 300
+    for (let i = -1; i < 4; i++) {
+      const x = mx + i * 120
+      const peak = 60 + ((i * 47) % 40)
+      L.fillStyle = farColors[0]
+      L.beginPath()
+      L.moveTo(x, VIEW_H - 30)
+      L.lineTo(x + 52, VIEW_H - 30 - peak)
+      L.lineTo(x + 116, VIEW_H - 30)
+      L.closePath()
+      L.fill()
+      L.fillStyle = farColors[1]
+      L.beginPath()
+      L.moveTo(x + 52, VIEW_H - 30 - peak)
+      L.lineTo(x + 116, VIEW_H - 30)
+      L.lineTo(x + 86, VIEW_H - 30)
+      L.closePath()
+      L.fill()
+      // 雪顶
+      if (bg === 'snow') {
+        L.fillStyle = '#a8d8f8'
+        L.fillRect(x + 44, VIEW_H - 30 - peak + 2, 16, 3)
+      }
+    }
+
+    /* ---------- 中景（0.32） ---------- */
+    const midX = -(camX * 0.32)
+    if (bg === 'jungle' || bg === 'waterfall') {
+      for (let i = -1; i < 4; i++) {
+        const x = ((midX + i * 96) % (96 * 5) + 96 * 5) % (96 * 5) - 96
+        this.drawSprite(S.bigTree[i & 1], x, VIEW_H - 116)
+      }
+      // 树冠带
+      L.fillStyle = '#185018'
+      L.fillRect(0, VIEW_H - 74, VIEW_W, 14)
+      for (let i = 0; i < 26; i++) {
+        const x = ((-(camX * 0.32) + i * 13) % (VIEW_W + 26) + VIEW_W + 26) % (VIEW_W + 26) - 13
+        L.fillStyle = i % 2 ? '#206020' : '#185018'
+        L.fillRect(x, VIEW_H - 78, 12, 6)
+      }
+    } else if (bg === 'snow') {
+      const px = ((midX) % 220 + 220) % 220 - 60
+      for (let i = -1; i < 4; i++) {
+        this.drawSprite(S.pine, px + i * 74, VIEW_H - 100)
+        this.drawSprite(S.pine, px + i * 74 + 34, VIEW_H - 92)
+      }
+    } else if (bg === 'alien') {
+      const px = ((midX) % 180 + 180) % 180 - 60
+      for (let i = -1; i < 3; i++) {
+        const x = px + i * 90
+        const wob = Math.sin((t + i * 60) / 40) * 2
+        L.fillStyle = '#4c1044'
+        L.fillRect(x, VIEW_H - 130 + wob, 26, 130)
+        L.fillStyle = '#7c2070'
+        L.fillRect(x + 5, VIEW_H - 126 + wob, 16, 110)
+        L.fillStyle = '#f878f8'
+        L.fillRect(x + 9, VIEW_H - 118 + wob, 8, 4)
+      }
+    }
+
+    /* ---------- 近景（0.55） ---------- */
+    const nx = -(camX * 0.55)
+    const D = S.deco
+    if (!D) return
+    if (bg === 'jungle' || bg === 'waterfall') {
+      const period = 150
+      for (let i = -1; i < 3; i++) {
+        const x = ((nx + i * period) % (period * 3) + period * 3) % (period * 3) - period
+        this.drawSprite(S.palm, x, VIEW_H - 92)
+        this.drawSprite(D.bush[(i + 3) % 3], x + 40, VIEW_H - 46)
+        this.drawSprite(D.rock[i % 3], x + 76, VIEW_H - 30)
+      }
+    } else if (bg === 'snow') {
+      const period = 120
+      for (let i = -1; i < 3; i++) {
+        const x = ((nx + i * period) % (period * 3) + period * 3) % (period * 3) - period
+        this.drawSprite(D.snow[(i + 3) % 3], x, VIEW_H - 38)
+        this.drawSprite(D.rock[(i + 1) % 3], x + 56, VIEW_H - 28)
+      }
+    } else if (bg === 'alien') {
+      const period = 110
+      for (let i = -1; i < 3; i++) {
+        const x = ((nx + i * period) % (period * 3) + period * 3) % (period * 3) - period
+        this.drawSprite(D.pod[(i + 3) % 3], x + 8, VIEW_H - 44)
+        this.drawSprite(D.pod[(i + 1) % 3], x + 58, VIEW_H - 36)
+      }
+    }
+  }
+
+  /** 像素云 */
+  _cloud(x, y, scale = 1) {
+    const L = this.lctx
+    L.fillStyle = 'rgba(252,252,252,0.5)'
+    L.fillRect(x, y + 3 * scale, 30 * scale, 4 * scale)
+    L.fillRect(x + 5 * scale, y, 18 * scale, 4 * scale)
+    L.fillRect(x + 10 * scale, y - 2 * scale, 10 * scale, 3 * scale)
+    L.fillStyle = 'rgba(168,224,252,0.35)'
+    L.fillRect(x + 2 * scale, y + 6 * scale, 24 * scale, 2 * scale)
+  }
+
+  /** 天气 / 氛围粒子（绘制在实体之上） */
+  drawWeather(theme, camX, t) {
+    const L = this.lctx
+    const kind = theme.weather
+    if (!kind) return
+    const H = VIEW_H - HUD_H
+    if (kind === 'snow') {
+      for (let i = 0; i < 54; i++) {
+        const r = ((i * 9301 + 49297) % 233280) / 233280
+        const x = (((r * VIEW_W) + Math.sin((t + i * 30) / 26) * 7) % VIEW_W + VIEW_W) % VIEW_W
+        const y = HUD_H + ((t * (0.45 + (i % 4) * 0.2) + i * 41) % H)
+        L.fillStyle = (i % 6 === 0) ? '#fcfcfc' : '#a8e0fc'
+        L.fillRect(x | 0, y | 0, 1, (i % 9 === 0) ? 2 : 1)
+      }
+    } else if (kind === 'firefly') {
+      for (let i = 0; i < 24; i++) {
+        const x = (((i * 137 + t * 0.32) % (VIEW_W + 40)) + VIEW_W + 40) % (VIEW_W + 40) - 20
+        const y = HUD_H + 26 + ((i * 23) % 118) + Math.sin((t + i * 50) / 40) * 18
+        if (((t / 24 + i) | 0) % 3 === 0) continue
+        L.fillStyle = 'rgba(248,216,120,0.30)'
+        L.fillRect((x | 0) - 1, (y | 0) - 1, 4, 4)
+        L.fillStyle = '#f8d878'
+        L.fillRect(x | 0, y | 0, 2, 2)
+      }
+    } else if (kind === 'mist') {
+      L.save()
+      L.globalAlpha = 0.16
+      for (let i = 0; i < 6; i++) {
+        const y = HUD_H + 30 + i * 30
+        const x = ((t * (0.5 + i * 0.22) + i * 90) % (VIEW_W + 90)) - 90
+        L.fillStyle = '#d8f0fc'
+        L.fillRect(x, y, 76, 3)
+      }
+      L.restore()
+    } else if (kind === 'spore') {
+      for (let i = 0; i < 28; i++) {
+        const x = (((i * 97 + Math.sin((t + i * 40) / 30) * 12) % VIEW_W) + VIEW_W) % VIEW_W
+        const y = HUD_H + ((i * 67 + t * 0.28) % H)
+        L.fillStyle = (i % 3 === 0) ? '#f878f8' : '#6844fc'
+        L.fillRect(x | 0, y | 0, 1, 1)
       }
     }
   }

@@ -6,48 +6,84 @@ import * as SP from './sprite.js'
 import { WEAPON } from './constants.js'
 import { TT } from './levels.js'
 
-const P2 = { uniform: SP.C.u, band: SP.C.r }      // 1P：蓝衣红头带（Bill）
-const P2B = { uniform: SP.C.R, band: SP.C.y }     // 备选配色
+const P2 = { uniform: SP.C.u, uniformDark: SP.C.B, uniformHi: SP.C.v, band: SP.C.r, skin: SP.C.s, hair: SP.C.h, gun: SP.C.g }
+
+/**
+ * 姿态表：key → { pose, aim }
+ * aim: -2 正上 / -1 斜上 45° / 0 平射 / 1 斜下 45° / 2 正下
+ */
+const POSES = {
+  stand: { pose: 'stand', aim: 0 },
+  run0: { pose: 'run0', aim: 0 },
+  run1: { pose: 'run1', aim: 0 },
+  run2: { pose: 'run2', aim: 0 },
+  run3: { pose: 'run3', aim: 0 },
+  jump: { pose: 'jump', aim: 0 },
+  fall: { pose: 'fall', aim: 0 },
+  prone: { pose: 'prone', aim: 0 },
+  swim: { pose: 'swim', aim: 0 },
+  die: { pose: 'die', aim: 0 },
+  standUp: { pose: 'stand', aim: -2 },
+  runUp: { pose: 'run0', aim: -2 },
+  jumpUp: { pose: 'jump', aim: -2 },
+  fallUp: { pose: 'fall', aim: -2 },
+  standUpDiag: { pose: 'stand', aim: -1 },
+  runUpDiag: { pose: 'run0', aim: -1 },
+  jumpUpDiag: { pose: 'jump', aim: -1 },
+  fallUpDiag: { pose: 'fall', aim: -1 },
+  standDownDiag: { pose: 'stand', aim: 1 },
+  runDownDiag: { pose: 'run0', aim: 1 },
+  jumpDownDiag: { pose: 'jump', aim: 1 },
+  fallDownDiag: { pose: 'fall', aim: 1 },
+  standDown: { pose: 'stand', aim: 2 },
+  jumpDown: { pose: 'jump', aim: 2 },
+  fallDown: { pose: 'fall', aim: 2 },
+}
+
+/** 按配色生成一整套姿态（含 flash 变体） */
+function buildHumanSet(base, extra = {}) {
+  const set = {}
+  for (const k in POSES) {
+    const { pose, aim } = POSES[k]
+    set[k] = SP.humanoid({ ...base, ...extra, pose, aim }).toCanvas()
+  }
+  set.flashWhite = whiten(set.stand)
+  return set
+}
 
 export function buildSprites() {
   const S = {}
 
-  /* ---- 玩家（1P） ---- */
-  S.player = {}
-  S.playerShoot = {}
-  const poses = {
-    stand: 'stand', run0: 'run0', run1: 'run1', run2: 'run2', run3: 'run3',
-    jump: 'jump', fall: 'fall', prone: 'prone', swim: 'swim', die: 'die',
-    standUp: 'stand', runUp: 'run0', jumpUp: 'jump',
-  }
-  for (const k in poses) {
-    const pose = poses[k]
-    const aim = (k === 'standUp' || k === 'runUp' || k === 'jumpUp') ? -1 : 0
-    S.player[k] = SP.humanoid({ ...P2, pose, aim }).toCanvas()
-    S.playerShoot[k] = SP.humanoid({ ...P2, pose, aim, flash: true }).toCanvas()
-  }
+  /* ---- 玩家（1P：蓝衣红头带） ---- */
+  S.player = buildHumanSet(P2)
+  S.playerShoot = buildHumanSet(P2, { flash: true })
 
-  /* ---- 敌人（士兵：绿衣） ---- */
-  S.enemy = {}
-  const E = { uniform: SP.C.N, band: SP.C.k, skin: SP.C.s, hair: SP.C.k, gun: SP.C.G }
-  for (const k in poses) {
-    const pose = poses[k]
-    const aim = (k === 'standUp' || k === 'runUp' || k === 'jumpUp') ? -1 : 0
-    S.enemy[k] = SP.humanoid({ ...E, pose, aim }).toCanvas()
+  /* ---- 敌人：按兵种区分外观 ---- */
+  S.enemySets = {
+    // 步兵：绿军装 + 钢盔
+    soldier: buildHumanSet({
+      uniform: SP.C.N, uniformDark: SP.C.G, uniformHi: SP.C.l, band: SP.C.k,
+      skin: SP.C.s, hair: SP.C.k, gun: SP.C.G, helmet: true,
+    }),
+    // 侦察兵：暗红紧身衣 + 黄头巾（跑动、扔雷）
+    scout: buildHumanSet({
+      uniform: SP.C.R, uniformDark: SP.C.k, uniformHi: SP.C.m, band: SP.C.y,
+      skin: SP.C.s, hair: SP.C.h, gun: SP.C.g,
+    }),
+    // 跳跃兵：钢甲 + 喷射背包
+    jumper: buildHumanSet({
+      uniform: SP.C.j, uniformDark: SP.C.G, uniformHi: SP.C.w, band: SP.C.o,
+      skin: SP.C.s, hair: SP.C.k, gun: SP.C.g, pack: 'jet',
+    }),
+    // 固定炮手：深蓝制服 + 钢盔 + 机枪
+    shooter: buildHumanSet({
+      uniform: SP.C.u, uniformDark: SP.C.B, uniformHi: SP.C.v, band: SP.C.g,
+      skin: SP.C.s, hair: SP.C.k, gun: SP.C.G, helmet: true, gunType: 'mg',
+    }),
   }
-  S.enemy.flashWhite = SP.humanoid({ ...E, pose: 'stand', aim: 0 }).toCanvas()
-  // 闪白版本：把非透明像素替换为白色
-  S.enemy.flashWhite = whiten(S.enemy.stand)
-
-  /* ---- 侦察兵（跑动，红衣） ---- */
-  S.scout = {}
-  const SC = { uniform: SP.C.R, band: SP.C.y, skin: SP.C.s, hair: SP.C.h, gun: SP.C.g }
-  for (const k in poses) {
-    const pose = poses[k]
-    const aim = (k === 'standUp' || k === 'runUp' || k === 'jumpUp') ? -1 : 0
-    S.scout[k] = SP.humanoid({ ...SC, pose, aim }).toCanvas()
-  }
-  S.scout.flashWhite = whiten(S.scout.stand)
+  // 兼容旧引用
+  S.enemy = S.enemySets.soldier
+  S.scout = S.enemySets.scout
 
   /* ---- 子弹 ---- */
   S.bullet = {
@@ -101,6 +137,17 @@ export function buildSprites() {
   S.palm = SP.palmTree(0).toCanvas()
   S.palm2 = SP.palmTree(1).toCanvas()
   S.pine = SP.pineTree(0).toCanvas()
+  S.bigTree = [0, 1].map(i => SP.bigTree(i).toCanvas())
+
+  /* ---- 地表 / 场景点缀（按主题程序化铺设） ---- */
+  S.deco = {
+    grass: [0, 1, 2].map(i => SP.grassTuft(i).toCanvas()),
+    bush: [0, 1, 2].map(i => SP.bush(i).toCanvas()),
+    rock: [0, 1, 2].map(i => SP.rockDeco(i).toCanvas()),
+    snow: [0, 1, 2].map(i => SP.snowMound(i).toCanvas()),
+    pod: [0, 1, 2].map(i => SP.alienPod(i).toCanvas()),
+    spike: [0, 1, 2].map(i => SP.stalactite(i).toCanvas()),
+  }
 
   /* ---- 标题大标志（程序化绘制的 "CONTRA" 字样在 renderUI 里用字体，这里画个头盔剪影） ---- */
   S.helmet = buildHelmet().toCanvas()

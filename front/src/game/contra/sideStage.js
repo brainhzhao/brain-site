@@ -107,7 +107,8 @@ export class SideStage {
         e.x += sx
         if (this._collideX(e)) {
           // 尝试自动登上台阶（最多 2 格 = 32px）：原版中矮坎可直接走上
-          const canStep = !dropThrough && (wasGround || e.onGround)
+          // 注意：水中（漂浮状态 onGround=false）也必须允许攀登，否则游不回岸上
+          const canStep = !dropThrough && (wasGround || e.onGround || e.inWater)
           if (canStep && (this._tryClimb(e, sx > 0 ? 1 : -1) || this._tryStepUp(e, TILE) || this._tryStepUp(e, TILE * 2))) {
             // 已抬升，保留本次位移
           } else {

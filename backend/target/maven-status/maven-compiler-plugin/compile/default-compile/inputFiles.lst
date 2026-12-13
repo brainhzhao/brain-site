@@ -4,6 +4,7 @@
 /Users/brainzhao/Code/project/brain-site/backend/src/main/java/com/brain/blog/mapper/CharacterGroupMapper.java
 /Users/brainzhao/Code/project/brain-site/backend/src/main/java/com/brain/blog/entity/CharacterRelation.java
 /Users/brainzhao/Code/project/brain-site/backend/src/main/java/com/brain/blog/controller/ArticleController.java
+/Users/brainzhao/Code/project/brain-site/backend/src/main/java/com/brain/blog/service/OpenBookService.java
 /Users/brainzhao/Code/project/brain-site/backend/src/main/java/com/brain/blog/service/BookService.java
 /Users/brainzhao/Code/project/brain-site/backend/src/main/java/com/brain/blog/entity/Article.java
 /Users/brainzhao/Code/project/brain-site/backend/src/main/java/com/brain/blog/mapper/TimelineEraMapper.java
@@ -24,6 +25,7 @@
 /Users/brainzhao/Code/project/brain-site/backend/src/main/java/com/brain/blog/service/ArticleService.java
 /Users/brainzhao/Code/project/brain-site/backend/src/main/java/com/brain/blog/config/CorsConfig.java
 /Users/brainzhao/Code/project/brain-site/backend/src/main/java/com/brain/blog/entity/BookCharacter.java
+/Users/brainzhao/Code/project/brain-site/backend/src/main/java/com/brain/blog/controller/OpenBookController.java
 /Users/brainzhao/Code/project/brain-site/backend/src/main/java/com/brain/blog/mapper/CharacterRelationMapper.java
 /Users/brainzhao/Code/project/brain-site/backend/src/main/java/com/brain/blog/BlogApplication.java
 /Users/brainzhao/Code/project/brain-site/backend/src/main/java/com/brain/blog/entity/TimelineEra.java

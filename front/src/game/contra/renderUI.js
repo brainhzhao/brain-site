@@ -6,7 +6,7 @@ import { VIEW_W, VIEW_H, HUD_H, WEAPON, PLAYER } from './constants.js'
 import { STAGES } from './levels.js'
 
 const WEAPON_LABEL = {
-  [WEAPON.NORMAL]: 'NORMAL',
+  [WEAPON.NORMAL]: 'N',
   [WEAPON.MACHINE]: 'M',
   [WEAPON.SPREAD]: 'S',
   [WEAPON.FIRE]: 'F',
@@ -41,13 +41,13 @@ export function renderHUD(g, R) {
     R.rect(x + 2, 8, 3, 2, '#0058f8')
   }
 
-  // 武器图标
-  const wl = WEAPON_LABEL[g.player?.weapon] || 'NORMAL'
+  // 武器图标（单字母，与原版一致）
+  const wl = WEAPON_LABEL[g.player?.weapon] || 'N'
   R.text('W', 200, 3, 'huge', '#e83820')
-  R.text(wl, 200, 11, 'huge', '#58d854')
+  R.text(wl, 203, 11, 'huge', '#58d854')
 
   // 关卡
-  R.text(`ST ${g.stageIndex + 1}`, 236, 3, 'huge', '#3cbcfc')
+  R.text(`ST ${g.stageIndex + 1}`, 224, 3, 'huge', '#3cbcfc')
 
   // Boss 血条（由 renderSide 绘制）
 
